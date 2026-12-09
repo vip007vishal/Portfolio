@@ -573,151 +573,607 @@
             font-size: 0.9rem;
         }
 
+        /* ===============================
+           SKILLS — TECHNOLOGY NEURAL NETWORK
+           =============================== */
         #skills {
-            background: var(--bg-primary);
-        }
-
-        .skills-grid {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 1rem;
-            justify-content: center;
-            max-width: 1200px;
-            margin: 0 auto;
-        }
-
-        .skill {
-            padding: 0.7rem 1.5rem;
-            background: var(--bg-card);
-            border: 1px solid var(--border);
-            border-radius: 50px;
-            font-weight: 500;
-            font-size: 0.95rem;
-            color: var(--text-secondary);
-            cursor: default;
-            transition: var(--transition-bounce);
+            background: #04050e;
             position: relative;
-            overflow: hidden;
-            letter-spacing: 0.3px;
-        }
-
-        .skill::after {
-            content: '';
-            position: absolute;
-            inset: 0;
-            background: var(--gradient-1);
-            opacity: 0;
-            transition: opacity 0.3s ease;
-            border-radius: 50px;
-            z-index: -1;
-        }
-
-        .skill:hover {
-            color: #fff;
-            border-color: transparent;
-            transform: translateY(-4px);
-            box-shadow: 0 10px 30px rgba(108, 92, 231, 0.3);
-        }
-
-        .skill:hover::after {
-            opacity: 1;
-        }
-
-        .projects-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-            gap: 1.8rem;
-            max-width: 1400px;
-            margin: 0 auto;
-            width: 100%;
-        }
-
-        .project-card {
-            background: var(--bg-card);
-            border: 1px solid var(--border);
-            border-radius: var(--radius-lg);
-            padding: 2rem;
-            transition: var(--transition-smooth);
-            position: relative;
-            overflow: hidden;
-            cursor: pointer;
+            min-height: 115vh;
             display: flex;
             flex-direction: column;
-            gap: 0.8rem;
+            align-items: center;
+            justify-content: space-between;
+            padding: 3.5rem 1.5rem 2rem 1.5rem;
+            overflow: hidden;
+            user-select: none;
         }
 
-        .project-card .project-icon {
-            font-size: 2.2rem;
-            margin-bottom: 0.3rem;
-        }
-
-        .project-card::after {
+        #skills::before {
             content: '';
             position: absolute;
             inset: 0;
-            background: radial-gradient(circle at 50% 0%, rgba(108, 92, 231, 0.08), transparent 70%);
-            opacity: 0;
-            transition: opacity 0.4s ease;
+            background:
+                radial-gradient(ellipse 65% 60% at 50% 50%, rgba(108, 92, 231, 0.08) 0%, transparent 75%),
+                radial-gradient(ellipse 45% 40% at 20% 25%, rgba(6, 182, 212, 0.06) 0%, transparent 65%),
+                radial-gradient(ellipse 45% 40% at 80% 75%, rgba(236, 72, 153, 0.05) 0%, transparent 65%),
+                #04050e;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .skills-header {
+            position: relative;
+            z-index: 5;
+            text-align: center;
+            margin-bottom: 0.5rem;
             pointer-events: none;
         }
 
-        .project-card:hover {
-            border-color: rgba(108, 92, 231, 0.4);
-            transform: translateY(-8px);
-            box-shadow: var(--shadow-lg), 0 0 0 1px rgba(108, 92, 231, 0.2) inset;
-        }
-
-        .project-card:hover::after {
-            opacity: 1;
-        }
-
-        .project-card h3 {
+        .skills-badge {
             font-family: var(--font-space);
-            font-size: 1.25rem;
-            color: #fff;
-            letter-spacing: -0.3px;
-        }
-
-        .project-card p {
-            color: var(--text-muted);
-            font-size: 0.9rem;
-            line-height: 1.6;
-            flex-grow: 1;
-        }
-
-        .project-tags {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 0.5rem;
-            margin-top: 0.5rem;
-        }
-
-        .project-tags span {
-            padding: 0.3rem 0.8rem;
-            background: rgba(108, 92, 231, 0.1);
-            border-radius: 20px;
             font-size: 0.75rem;
-            font-weight: 500;
-            color: var(--accent-light);
-            letter-spacing: 0.3px;
+            font-weight: 700;
+            letter-spacing: 0.28em;
+            color: #4da6ff;
+            text-transform: uppercase;
+            background: rgba(77, 166, 255, 0.12);
+            border: 1px solid rgba(77, 166, 255, 0.35);
+            padding: 6px 22px;
+            border-radius: 50px;
+            display: inline-block;
+            margin-bottom: 0.5rem;
+            box-shadow: 0 0 25px rgba(77, 166, 255, 0.25);
+            backdrop-filter: blur(8px);
         }
 
-        .project-link {
+        .skills-title-glow {
+            font-family: var(--font-space);
+            font-size: clamp(2.2rem, 5vw, 3rem);
+            font-weight: 700;
+            letter-spacing: 0.04em;
+            color: #ffffff;
+            text-shadow: 0 0 40px rgba(108, 92, 231, 0.6);
+            margin: 0;
+            position: relative;
+            z-index: 5;
+            pointer-events: none;
+        }
+
+        .skills-subtitle {
+            font-family: var(--font-space);
+            font-size: 0.78rem;
+            font-weight: 600;
+            color: rgba(162, 155, 254, 0.75);
+            letter-spacing: 0.14em;
+            margin-top: 6px;
+            text-transform: uppercase;
+        }
+
+        #skills-canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 2;
+        }
+
+        .skills-hint-bar {
+            position: relative;
+            z-index: 5;
+            text-align: center;
+            pointer-events: auto;
+            margin-top: auto;
+            padding-bottom: 0.5rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .skills-fire-btn {
+            font-family: var(--font-space);
+            font-size: 0.72rem;
+            font-weight: 700;
+            letter-spacing: 0.18em;
+            color: #00f2fe;
+            background: rgba(0, 242, 254, 0.1);
+            border: 1px solid rgba(0, 242, 254, 0.4);
+            padding: 7px 22px;
+            border-radius: 30px;
+            cursor: pointer;
+            transition: all 0.25s ease;
+            box-shadow: 0 0 15px rgba(0, 242, 254, 0.2);
+            backdrop-filter: blur(6px);
+        }
+
+        .skills-fire-btn:hover {
+            background: rgba(0, 242, 254, 0.25);
+            color: #ffffff;
+            border-color: #00f2fe;
+            box-shadow: 0 0 25px rgba(0, 242, 254, 0.5);
+            transform: translateY(-2px);
+        }
+
+        .skills-hint-prompt {
+            font-family: var(--font-space);
+            font-size: 0.78rem;
+            font-weight: 600;
+            letter-spacing: 0.2em;
+            color: rgba(162, 155, 254, 0.7);
+            text-transform: uppercase;
             display: inline-flex;
             align-items: center;
-            gap: 0.4rem;
+            gap: 10px;
+            animation: skillsHintPulse 3s infinite ease-in-out;
+            pointer-events: none;
+        }
+
+        .skills-hint-dot {
+            width: 5px;
+            height: 5px;
+            background: #4da6ff;
+            border-radius: 50%;
+            box-shadow: 0 0 10px #4da6ff;
+        }
+
+        @keyframes skillsHintPulse {
+            0%, 100% { opacity: 0.5; }
+            50% { opacity: 0.95; }
+        }
+
+        /* Skills HUD Panel */
+        #skills-hud {
+            position: absolute;
+            z-index: 25;
+            background: rgba(6, 8, 20, 0.94);
+            border: 1px solid rgba(77, 166, 255, 0.45);
+            border-radius: var(--radius-md);
+            padding: 18px 22px;
+            width: 310px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.9), 0 0 35px rgba(77, 166, 255, 0.3);
+            backdrop-filter: blur(20px);
+            pointer-events: auto;
+            opacity: 0;
+            transform: translateY(10px) scale(0.95);
+            transition: opacity 0.22s ease, transform 0.22s ease;
+        }
+
+        #skills-hud.active {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+        }
+
+        #skills-hud .hud-top {
+            font-family: var(--font-space);
+            font-size: 0.65rem;
+            font-weight: 800;
+            color: #4da6ff;
+            letter-spacing: 0.16em;
+            margin-bottom: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            padding-bottom: 6px;
+        }
+
+        #skills-hud .hud-close-btn {
+            cursor: pointer;
+            color: var(--text-muted);
+            font-size: 0.85rem;
+            transition: color 0.2s;
+            padding: 2px 6px;
+            background: none;
+            border: none;
+        }
+
+        #skills-hud .hud-close-btn:hover {
+            color: #ffffff;
+        }
+
+        #skills-hud .hud-name {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: #ffffff;
+            margin-bottom: 5px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        #skills-hud .hud-category {
+            font-size: 0.68rem;
+            font-weight: 700;
+            color: #00f2fe;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            margin-bottom: 10px;
+            display: inline-block;
+            background: rgba(0, 242, 254, 0.12);
+            padding: 3px 10px;
+            border-radius: 4px;
+            border: 1px solid rgba(0, 242, 254, 0.25);
+        }
+
+        #skills-hud .hud-activation-wrap {
+            margin-bottom: 12px;
+            background: rgba(255, 255, 255, 0.03);
+            padding: 8px 10px;
+            border-radius: 6px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        #skills-hud .hud-act-header {
+            display: flex;
+            justify-content: space-between;
+            font-family: var(--font-space);
+            font-size: 0.64rem;
+            font-weight: 700;
+            letter-spacing: 0.1em;
+            color: var(--text-muted);
+            margin-bottom: 5px;
+        }
+
+        #skills-hud .hud-act-bar {
+            height: 6px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 3px;
+            overflow: hidden;
+        }
+
+        #skills-hud .hud-act-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #4da6ff, #00f2fe, #a29bfe);
+            border-radius: 3px;
+            transition: width 0.4s ease;
+            box-shadow: 0 0 10px rgba(0, 242, 254, 0.5);
+        }
+
+        #skills-hud .hud-description {
+            font-size: 0.78rem;
+            color: var(--text-secondary);
+            line-height: 1.5;
+            margin-bottom: 10px;
+        }
+
+        #skills-hud .hud-connected {
+            font-size: 0.65rem;
+            font-weight: 700;
+            color: var(--text-muted);
+            letter-spacing: 0.08em;
+            margin-bottom: 6px;
+        }
+
+        #skills-hud .hud-connected-tags {
+            display: flex;
+            gap: 5px;
+            flex-wrap: wrap;
+        }
+
+        #skills-hud .hud-connected-tags span {
+            font-size: 0.66rem;
+            background: rgba(108, 92, 231, 0.18);
+            border: 1px solid rgba(162, 155, 254, 0.3);
             color: var(--accent-light);
-            font-weight: 600;
+            padding: 2px 8px;
+            border-radius: 3px;
+            letter-spacing: 0.03em;
+        }
+
+        /* ===============================
+           PROJECTS SECTION — IMMERSIVE SOLAR SYSTEM
+           =============================== */
+        #projects {
+            background: #000103;
+            position: relative;
+            min-height: 145vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            align-items: center;
+            padding: 4rem 2rem 3rem 2rem;
+            overflow: hidden;
+            user-select: none;
+        }
+
+        #projects::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(ellipse 95% 65% at 50% 50%, rgba(25, 20, 60, 0.10) 0%, rgba(3, 4, 10, 0.95) 55%, rgba(0, 1, 3, 1) 95%),
+                radial-gradient(ellipse 55% 45% at 75% 25%, rgba(6, 182, 212, 0.05) 0%, transparent 70%),
+                radial-gradient(ellipse 55% 45% at 25% 75%, rgba(236, 72, 153, 0.04) 0%, transparent 70%);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .opening-header {
+            position: relative;
+            z-index: 10;
+            text-align: center;
+            pointer-events: auto;
+            opacity: 1;
+            transform: none;
+            transition: opacity 0.35s ease-out, transform 0.35s ease-out;
+        }
+
+        .opening-header.overlay-hidden {
+            opacity: 0;
+            pointer-events: none;
+            transform: translateY(-18px);
+        }
+
+        .opening-badge {
+            font-family: var(--font-space);
+            font-size: 0.8rem;
+            font-weight: 700;
+            letter-spacing: 0.3em;
+            color: var(--accent-light);
+            text-transform: uppercase;
+            background: rgba(108, 92, 231, 0.22);
+            border: 1px solid rgba(162, 155, 254, 0.45);
+            padding: 6px 24px;
+            border-radius: 50px;
+            display: inline-block;
+            margin-bottom: 0.5rem;
+            box-shadow: 0 0 30px rgba(108, 92, 231, 0.4);
+            backdrop-filter: blur(10px);
+        }
+
+        .opening-title {
+            font-family: var(--font-space);
+            font-size: clamp(2.8rem, 7.5vw, 5.5rem);
+            font-weight: 900;
+            letter-spacing: 0.35em;
+            text-indent: 0.35em;
+            color: #ffffff;
+            text-transform: uppercase;
+            margin-bottom: 0.2rem;
+            text-shadow: 0 0 50px rgba(108, 92, 231, 0.65);
+        }
+
+        #projects-opening-canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 2;
+        }
+
+        .projects-bottom-bar {
+            position: relative;
+            z-index: 5;
+            text-align: center;
+            transition: opacity 0.35s ease-out, transform 0.35s ease-out;
+        }
+
+        .projects-bottom-bar.overlay-hidden {
+            opacity: 0;
+            pointer-events: none;
+            transform: translateY(18px);
+        }
+
+        .explore-banner {
+            margin-bottom: 0.8rem;
+            text-align: center;
+            transition: opacity 0.35s ease-out;
+        }
+
+        .explore-prompt {
+            font-family: var(--font-space);
             font-size: 0.9rem;
+            font-weight: 700;
+            letter-spacing: 0.32em;
+            color: var(--accent-light);
+            text-transform: uppercase;
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+            animation: exploreGlow 2.5s infinite ease-in-out;
+        }
+
+        .explore-dot {
+            width: 7px;
+            height: 7px;
+            background: var(--accent-light);
+            border-radius: 50%;
+            box-shadow: 0 0 12px var(--accent-light);
+        }
+
+        .explore-sub {
+            font-size: 0.76rem;
+            color: var(--text-muted);
+            margin-top: 4px;
+            letter-spacing: 0.08em;
+            text-align: center;
+        }
+
+        @keyframes exploreGlow {
+
+            0%,
+            100% {
+                opacity: 0.6;
+                transform: scale(1);
+            }
+
+            50% {
+                opacity: 1;
+                transform: scale(1.04);
+            }
+        }
+
+        .projects-mode-controls {
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+            transition: opacity 0.7s ease;
+        }
+
+        .mode-btn {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--border-light);
+            color: var(--text-secondary);
+            padding: 8px 20px;
+            border-radius: 50px;
+            font-family: var(--font-space);
+            font-size: 0.8rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition-fast);
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            backdrop-filter: blur(10px);
+            white-space: nowrap;
+        }
+
+        .mode-btn:hover,
+        .mode-btn.active {
+            background: var(--accent);
+            color: #ffffff;
+            border-color: var(--accent-light);
+            box-shadow: 0 0 20px var(--accent-glow);
+        }
+
+        .projects-grid-hidden {
+            display: none !important;
+        }
+
+        #projects.grid-mode {
+            min-height: auto;
+            padding: 5rem 2rem 3rem;
+            background: var(--bg-secondary);
+        }
+
+        #projects.grid-mode #projects-opening-canvas,
+        #projects.grid-mode #node-cursor-hud {
+            display: none;
+        }
+
+        #projects.grid-mode .explore-banner {
+            display: none;
+        }
+
+        #projects.grid-mode::before {
+            display: none;
+        }
+
+        #projects.grid-mode .opening-header,
+        #projects.grid-mode .projects-bottom-bar {
+            opacity: 1 !important;
+            pointer-events: auto !important;
+            transform: none !important;
+        }
+
+        #node-cursor-hud {
+            position: absolute;
+            z-index: 25;
+            background: rgba(10, 12, 24, 0.94);
+            border: 1px solid var(--accent-light);
+            border-radius: var(--radius-md);
+            padding: 18px 22px;
+            width: 310px;
+            box-shadow: 0 25px 60px rgba(0, 0, 0, 0.9), 0 0 40px rgba(108, 92, 231, 0.5);
+            backdrop-filter: blur(18px);
+            pointer-events: auto;
+            opacity: 0;
+            transform: translateY(12px) scale(0.95);
+            transition: opacity 0.25s ease, transform 0.25s ease;
+        }
+
+        #node-cursor-hud.active {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+        }
+
+        .hud-top {
+            font-family: var(--font-space);
+            font-size: 0.72rem;
+            font-weight: 800;
+            color: var(--accent-light);
+            letter-spacing: 0.15em;
+            margin-bottom: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .hud-close-btn {
+            cursor: pointer;
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            transition: color 0.2s;
+            padding: 2px 6px;
+            background: none;
+            border: none;
+        }
+
+        .hud-close-btn:hover {
+            color: #ffffff;
+        }
+
+        .hud-name {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: #ffffff;
+            margin-bottom: 6px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .hud-description {
+            font-size: 0.82rem;
+            color: var(--text-secondary);
+            line-height: 1.5;
+            margin-bottom: 14px;
+        }
+
+        .hud-pill-tags {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+            margin-bottom: 14px;
+        }
+
+        .hud-pill-tags span {
+            font-size: 0.68rem;
+            background: rgba(108, 92, 231, 0.2);
+            border: 1px solid rgba(162, 155, 254, 0.35);
+            color: var(--accent-light);
+            padding: 3px 9px;
+            border-radius: 4px;
+        }
+
+        .hud-cta-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.82rem;
+            font-weight: 700;
+            color: #ffffff;
+            background: var(--accent);
+            padding: 8px 16px;
+            border-radius: 6px;
             text-decoration: none;
-            margin-top: 0.4rem;
-            transition: gap var(--transition-fast);
+            transition: background 0.2s, transform 0.2s;
+            width: 100%;
+            justify-content: center;
+            box-shadow: 0 4px 15px rgba(108, 92, 231, 0.4);
         }
 
-        .project-link:hover {
-            gap: 0.7rem;
+        .hud-cta-btn:hover {
+            background: var(--accent-light);
+            color: #000000;
+            transform: translateY(-2px);
         }
 
+        /* ===============================
+           CONTACT
+           =============================== */
         #contact {
             background: var(--bg-primary);
             position: relative;
@@ -915,316 +1371,6 @@
         }
 
         /* ===============================
-           PROJECTS SECTION — IMMERSIVE SOLAR SYSTEM
-           =============================== */
-        #projects {
-            background: #000103;
-            position: relative;
-            min-height: 145vh;
-            display: flex;
-            flex-direction: column;
-            justify-content: space-between;
-            align-items: center;
-            padding: 4rem 2rem 3rem 2rem;
-            overflow: hidden;
-            user-select: none;
-        }
-
-        #projects::before {
-            content: '';
-            position: absolute;
-            inset: 0;
-            background: radial-gradient(ellipse 95% 65% at 50% 50%, rgba(25, 20, 60, 0.10) 0%, rgba(3, 4, 10, 0.95) 55%, rgba(0, 1, 3, 1) 95%),
-                radial-gradient(ellipse 55% 45% at 75% 25%, rgba(6, 182, 212, 0.05) 0%, transparent 70%),
-                radial-gradient(ellipse 55% 45% at 25% 75%, rgba(236, 72, 153, 0.04) 0%, transparent 70%);
-            pointer-events: none;
-            z-index: 0;
-        }
-
-        /* Text overlays — smooth fade transitions for scroll-aware visibility */
-        .opening-header {
-            position: relative;
-            z-index: 10;
-            text-align: center;
-            pointer-events: auto;
-            opacity: 1;
-            transform: none;
-            transition: opacity 0.35s ease-out, transform 0.35s ease-out;
-        }
-
-        .opening-header.overlay-hidden {
-            opacity: 0;
-            pointer-events: none;
-            transform: translateY(-18px);
-        }
-
-        .opening-badge {
-            font-family: var(--font-space);
-            font-size: 0.8rem;
-            font-weight: 700;
-            letter-spacing: 0.3em;
-            color: var(--accent-light);
-            text-transform: uppercase;
-            background: rgba(108, 92, 231, 0.22);
-            border: 1px solid rgba(162, 155, 254, 0.45);
-            padding: 6px 24px;
-            border-radius: 50px;
-            display: inline-block;
-            margin-bottom: 0.5rem;
-            box-shadow: 0 0 30px rgba(108, 92, 231, 0.4);
-            backdrop-filter: blur(10px);
-        }
-
-        .opening-title {
-            font-family: var(--font-space);
-            font-size: clamp(2.8rem, 7.5vw, 5.5rem);
-            font-weight: 900;
-            letter-spacing: 0.35em;
-            text-indent: 0.35em;
-            color: #ffffff;
-            text-transform: uppercase;
-            margin-bottom: 0.2rem;
-            text-shadow: 0 0 50px rgba(108, 92, 231, 0.65);
-        }
-
-        #projects-opening-canvas {
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            z-index: 2;
-        }
-
-        /* Bottom Banner & Mode Controls — also fade on immersion */
-        .projects-bottom-bar {
-            position: relative;
-            z-index: 5;
-            text-align: center;
-            transition: opacity 0.35s ease-out, transform 0.35s ease-out;
-        }
-
-        .projects-bottom-bar.overlay-hidden {
-            opacity: 0;
-            pointer-events: none;
-            transform: translateY(18px);
-        }
-
-        .explore-banner {
-            margin-bottom: 0.8rem;
-            text-align: center;
-            transition: opacity 0.35s ease-out;
-        }
-
-        .explore-prompt {
-            font-family: var(--font-space);
-            font-size: 0.9rem;
-            font-weight: 700;
-            letter-spacing: 0.32em;
-            color: var(--accent-light);
-            text-transform: uppercase;
-            display: inline-flex;
-            align-items: center;
-            gap: 12px;
-            animation: exploreGlow 2.5s infinite ease-in-out;
-        }
-
-        .explore-dot {
-            width: 7px;
-            height: 7px;
-            background: var(--accent-light);
-            border-radius: 50%;
-            box-shadow: 0 0 12px var(--accent-light);
-        }
-
-        .explore-sub {
-            font-size: 0.76rem;
-            color: var(--text-muted);
-            margin-top: 4px;
-            letter-spacing: 0.08em;
-            text-align: center;
-        }
-
-        @keyframes exploreGlow {
-
-            0%,
-            100% {
-                opacity: 0.6;
-                transform: scale(1);
-            }
-
-            50% {
-                opacity: 1;
-                transform: scale(1.04);
-            }
-        }
-
-        .projects-mode-controls {
-            display: flex;
-            gap: 12px;
-            justify-content: center;
-            transition: opacity 0.7s ease;
-        }
-
-        .mode-btn {
-            background: rgba(255, 255, 255, 0.05);
-            border: 1px solid var(--border-light);
-            color: var(--text-secondary);
-            padding: 8px 20px;
-            border-radius: 50px;
-            font-family: var(--font-space);
-            font-size: 0.8rem;
-            font-weight: 600;
-            cursor: pointer;
-            transition: var(--transition-fast);
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
-            backdrop-filter: blur(10px);
-            white-space: nowrap;
-        }
-
-        .mode-btn:hover,
-        .mode-btn.active {
-            background: var(--accent);
-            color: #ffffff;
-            border-color: var(--accent-light);
-            box-shadow: 0 0 20px var(--accent-glow);
-        }
-
-        .projects-grid-hidden {
-            display: none !important;
-        }
-
-        #projects.grid-mode {
-            min-height: auto;
-            padding: 5rem 2rem 3rem;
-            background: var(--bg-secondary);
-        }
-
-        #projects.grid-mode #projects-opening-canvas,
-        #projects.grid-mode #node-cursor-hud {
-            display: none;
-        }
-
-        #projects.grid-mode .explore-banner {
-            display: none;
-        }
-
-        #projects.grid-mode::before {
-            display: none;
-        }
-
-        #projects.grid-mode .opening-header,
-        #projects.grid-mode .projects-bottom-bar {
-            opacity: 1 !important;
-            pointer-events: auto !important;
-            transform: none !important;
-        }
-
-        /* HUD Panel */
-        #node-cursor-hud {
-            position: absolute;
-            z-index: 25;
-            background: rgba(10, 12, 24, 0.94);
-            border: 1px solid var(--accent-light);
-            border-radius: var(--radius-md);
-            padding: 18px 22px;
-            width: 310px;
-            box-shadow: 0 25px 60px rgba(0, 0, 0, 0.9), 0 0 40px rgba(108, 92, 231, 0.5);
-            backdrop-filter: blur(18px);
-            pointer-events: auto;
-            opacity: 0;
-            transform: translateY(12px) scale(0.95);
-            transition: opacity 0.25s ease, transform 0.25s ease;
-        }
-
-        #node-cursor-hud.active {
-            opacity: 1;
-            transform: translateY(0) scale(1);
-        }
-
-        .hud-top {
-            font-family: var(--font-space);
-            font-size: 0.72rem;
-            font-weight: 800;
-            color: var(--accent-light);
-            letter-spacing: 0.15em;
-            margin-bottom: 8px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
-
-        .hud-close-btn {
-            cursor: pointer;
-            color: var(--text-muted);
-            font-size: 0.9rem;
-            transition: color 0.2s;
-            padding: 2px 6px;
-        }
-
-        .hud-close-btn:hover {
-            color: #ffffff;
-        }
-
-        .hud-name {
-            font-size: 1.1rem;
-            font-weight: 700;
-            color: #ffffff;
-            margin-bottom: 6px;
-            display: flex;
-            align-items: center;
-            gap: 10px;
-        }
-
-        .hud-description {
-            font-size: 0.82rem;
-            color: var(--text-secondary);
-            line-height: 1.5;
-            margin-bottom: 14px;
-        }
-
-        .hud-pill-tags {
-            display: flex;
-            gap: 6px;
-            flex-wrap: wrap;
-            margin-bottom: 14px;
-        }
-
-        .hud-pill-tags span {
-            font-size: 0.68rem;
-            background: rgba(108, 92, 231, 0.2);
-            border: 1px solid rgba(162, 155, 254, 0.35);
-            color: var(--accent-light);
-            padding: 3px 9px;
-            border-radius: 4px;
-        }
-
-        .hud-cta-btn {
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
-            font-size: 0.82rem;
-            font-weight: 700;
-            color: #ffffff;
-            background: var(--accent);
-            padding: 8px 16px;
-            border-radius: 6px;
-            text-decoration: none;
-            transition: background 0.2s, transform 0.2s;
-            width: 100%;
-            justify-content: center;
-            box-shadow: 0 4px 15px rgba(108, 92, 231, 0.4);
-        }
-
-        .hud-cta-btn:hover {
-            background: var(--accent-light);
-            color: #000000;
-            transform: translateY(-2px);
-        }
-
-        /* ===============================
            RESPONSIVE
            =============================== */
         @media (max-width: 768px) {
@@ -1269,6 +1415,16 @@
                 padding: 4rem 1.2rem;
             }
 
+            #skills {
+                min-height: 100vh;
+                padding: 3rem 1rem 1.5rem;
+            }
+
+            #skills-hud {
+                width: 260px !important;
+                padding: 14px 16px !important;
+            }
+
             .projects-grid {
                 grid-template-columns: 1fr;
             }
@@ -1305,6 +1461,21 @@
                 font-size: 0.72rem !important;
                 padding: 7px 15px !important;
             }
+
+            .skills-badge {
+                font-size: 0.65rem !important;
+                padding: 4px 14px !important;
+                letter-spacing: 0.18em !important;
+            }
+
+            .skills-title-glow {
+                font-size: 1.6rem !important;
+            }
+
+            .skills-hint-prompt {
+                font-size: 0.65rem !important;
+                letter-spacing: 0.12em !important;
+            }
         }
 
         @media (max-width: 480px) {
@@ -1330,6 +1501,17 @@
                 font-size: 1.4rem;
             }
 
+            #skills {
+                min-height: 85vh;
+                padding: 2.5rem 0.8rem 1.2rem;
+            }
+
+            #skills-hud {
+                width: 220px !important;
+                padding: 12px 12px !important;
+                left: 10px !important;
+            }
+
             .opening-title {
                 letter-spacing: 0.12em !important;
                 text-indent: 0.12em !important;
@@ -1341,18 +1523,61 @@
                 padding: 10px 12px !important;
                 left: 10px !important;
             }
+
+            .skills-badge {
+                font-size: 0.6rem !important;
+                letter-spacing: 0.12em !important;
+            }
+
+            .skills-title-glow {
+                font-size: 1.4rem !important;
+            }
         }
 
         /* ===============================
            SPACE SHUTTLE SCI-FI CURSOR
            =============================== */
         @media (pointer: fine) {
-            *, *::before, *::after,
-            html, body, a, button, input, textarea, select, label, canvas, svg, iframe, img, span, div, p, h1, h2, h3, h4, h5, h6,
-            .btn, .mode-btn, .filter-btn, .hud-close-btn, .hud-cta-btn, .social-icon, #back-to-top, [role="button"] {
+
+            *,
+            *::before,
+            *::after,
+            html,
+            body,
+            a,
+            button,
+            input,
+            textarea,
+            select,
+            label,
+            canvas,
+            svg,
+            iframe,
+            img,
+            span,
+            div,
+            p,
+            h1,
+            h2,
+            h3,
+            h4,
+            h5,
+            h6,
+            .btn,
+            .mode-btn,
+            .filter-btn,
+            .hud-close-btn,
+            .hud-cta-btn,
+            .social-icon,
+            #back-to-top,
+            [role="button"] {
                 cursor: none !important;
             }
-            *:hover, *:active, *:focus, *:visited {
+
+            *:hover,
+            *:active,
+            *:focus,
+            *:visited {
                 cursor: none !important;
             }
         }
@@ -1406,7 +1631,6 @@
             }
         }
 
-        /* Reticle Ticks */
         .ring-tick {
             position: absolute;
             background: rgba(6, 182, 212, 0.9);
@@ -1446,7 +1670,6 @@
             transform: translateY(-50%);
         }
 
-        /* Sci-Fi Target Lock Brackets */
         .lock-corner {
             position: absolute;
             width: 10px;
@@ -1484,7 +1707,6 @@
             border-right-color: #fbbf24;
         }
 
-        /* Hover / Target Lock State (Links, Buttons & Planet Nodes) */
         body.cursor-hover #space-cursor-shuttle,
         body.cursor-hover-planet #space-cursor-shuttle {
             filter: drop-shadow(0 0 14px rgba(251, 191, 36, 0.95)) drop-shadow(0 0 28px rgba(245, 158, 11, 0.85));
@@ -1511,7 +1733,6 @@
             background: rgba(251, 191, 36, 0.95);
         }
 
-        /* Mouse Down Click Pulse */
         body.cursor-active #space-cursor-ring {
             width: 30px;
             height: 30px;
@@ -1612,26 +1833,56 @@
         </div>
     </section>
 
+    <!-- ================= SKILLS — TECHNOLOGY NEURAL NETWORK ================= -->
     <section id="skills">
-        <h2 class="section-title reveal">Skills</h2>
-        <p class="section-subtitle reveal reveal-delay-1">Technologies I work with</p>
-        <div class="skills-grid">
-            <div class="skill reveal reveal-delay-1">HTML</div>
-            <div class="skill reveal reveal-delay-1">CSS</div>
-            <div class="skill reveal reveal-delay-2">JavaScript</div>
-            <div class="skill reveal reveal-delay-2">React</div>
-            <div class="skill reveal reveal-delay-2">PHP</div>
-            <div class="skill reveal reveal-delay-3">MySQL</div>
-            <div class="skill reveal reveal-delay-3">Java</div>
-            <div class="skill reveal reveal-delay-4">Python</div>
-            <div class="skill reveal reveal-delay-4">Git</div>
+        <div class="skills-header">
+            <span class="skills-badge">⚡ Deep Neural Architecture</span>
+            <h2 class="skills-title-glow">Technology Stack</h2>
+            <div class="skills-subtitle">Multi-Layer Synaptic Skill Matrix</div>
+        </div>
+
+        <canvas id="skills-canvas"></canvas>
+
+        <div id="skills-hud">
+            <div class="hud-top">
+                <span id="skills-hud-id">FRONTEND FOUNDATION</span>
+                <button class="hud-close-btn" id="skills-hud-close" title="Close Panel"><i
+                        class="fas fa-times"></i></button>
+            </div>
+            <div class="hud-name">
+                <span id="skills-hud-icon">💻</span>
+                <span id="skills-hud-title">HTML5</span>
+            </div>
+            <span class="hud-category" id="skills-hud-category">Frontend Foundation</span>
+            <div class="hud-activation-wrap">
+                <div class="hud-act-header">
+                    <span>NEURAL ACTIVATION</span>
+                    <span id="skills-hud-act-val">98%</span>
+                </div>
+                <div class="hud-act-bar">
+                    <div class="hud-act-fill" id="skills-hud-act-fill" style="width: 98%;"></div>
+                </div>
+            </div>
+            <div class="hud-description" id="skills-hud-desc">Semantic markup language forming the backbone of modern web applications.</div>
+            <div class="hud-connected">SYNAPTIC CONNECTIONS</div>
+            <div class="hud-connected-tags" id="skills-hud-connected"></div>
+        </div>
+
+        <div class="skills-hint-bar">
+            <button class="skills-fire-btn" id="skills-fire-pulse-btn" title="Trigger Synaptic Cascade Across Network">
+                ⚡ FIRE NEURAL PULSE
+            </button>
+            <div class="skills-hint-prompt">
+                <span class="skills-hint-dot"></span>
+                HOVER NODES &bull; CLICK TO PIN SYNAPSES
+                <span class="skills-hint-dot"></span>
+            </div>
         </div>
     </section>
 
     <!-- ================= PROJECTS — IMMERSIVE SOLAR SYSTEM ================= -->
     <section id="projects">
         <div class="opening-header">
-            <!--<span class="opening-badge">01 — The Opening</span>-->
             <h2 class="opening-title">PROJECTS</h2>
         </div>
 
@@ -1640,8 +1891,8 @@
         <div id="node-cursor-hud">
             <div class="hud-top">
                 <span id="hud-id-text">NODE 01</span>
-                <span class="hud-close-btn" onclick="unpinHudCard(event)" title="Close Panel"><i
-                        class="fas fa-times"></i></span>
+                <button class="hud-close-btn" onclick="unpinHudCard(event)" title="Close Panel"><i
+                        class="fas fa-times"></i></button>
             </div>
             <div class="hud-name">
                 <span id="hud-icon-text">📋</span>
@@ -1793,7 +2044,8 @@
                 this.y += this.speedY;
                 this.opacity += this.opacitySpeed;
                 if (this.opacity <= 0.05 || this.opacity >= 0.6) this.opacitySpeed *= -1;
-                if (this.x < -10 || this.x > particlesCanvas.width + 10 || this.y < -10 || this.y > particlesCanvas.height + 10) {
+                if (this.x < -10 || this.x > particlesCanvas.width + 10 || this.y < -10 || this.y > particlesCanvas
+                    .height + 10) {
                     this.reset();
                 }
             }
@@ -1898,7 +2150,7 @@
         });
         document.addEventListener('click', (e) => {
             if (!navLinks.contains(e.target) && !menuBtn.contains(e.target) && navLinks.classList.contains(
-                'active')) {
+                    'active')) {
                 navLinks.classList.remove('active');
                 menuBtn.querySelector('i').classList.replace('fa-xmark', 'fa-bars');
             }
@@ -1983,7 +2235,7 @@
 
         document.querySelector('footer p').innerHTML = `© ${new Date().getFullYear()} Vishal. All Rights Reserved.`;
         document.querySelectorAll('a[href^="#"]').forEach(anchor => {
-            anchor.addEventListener('click', function (e) {
+            anchor.addEventListener('click', function(e) {
                 const targetId = this.getAttribute('href');
                 if (targetId === '#') return;
                 const target = document.querySelector(targetId);
@@ -1999,11 +2251,530 @@
     </script>
 
     <!-- ===============================
-     IMMERSIVE SOLAR SYSTEM ENGINE
+     SKILLS — TECHNOLOGY NEURAL NETWORK ENGINE
+     =============================== -->
+    <script>
+        (function initSkillsNeuralNetwork() {
+            const canvas = document.getElementById('skills-canvas');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            const hud = document.getElementById('skills-hud');
+            const section = document.getElementById('skills');
+            const hudCloseBtn = document.getElementById('skills-hud-close');
+            const firePulseBtn = document.getElementById('skills-fire-pulse-btn');
+
+            let width = 1000, height = 700;
+            let mouseX = -1000, mouseY = -1000;
+            let hoveredNode = null;
+            let pinnedSkillNode = null;
+            let t = 0;
+
+            // --- Multi-Layer Deep Neural Network Architecture ---
+            const rawSkillNodes = [
+                // Layer 0: Foundations & Core Languages
+                { id: 'html', name: 'HTML5', icon: '🏗️', category: 'Frontend Foundation', layer: 0, layerName: 'Core Foundations', activation: 98, rx: 0.12, ry: 0.12,
+                    desc: 'Semantic HTML5 architecture forming structural foundation of web applications.', connectedTo: ['css', 'javascript', 'react'], color1: '#e44d26', color2: '#f16529' },
+                { id: 'css', name: 'CSS3', icon: '🎨', category: 'Styling Engine', layer: 0, layerName: 'Core Foundations', activation: 95, rx: 0.12, ry: 0.38,
+                    desc: 'Responsive layouts, CSS grid/flexbox, keyframe animations, and design tokens.', connectedTo: ['html', 'tailwind', 'react'], color1: '#2965f1', color2: '#264de4' },
+                { id: 'javascript', name: 'JavaScript', icon: '⚡', category: 'Core Scripting', layer: 0, layerName: 'Core Foundations', activation: 96, rx: 0.12, ry: 0.64,
+                    desc: 'ES6+ dynamic scripting language for client-side logic and interactivity.', connectedTo: ['react', 'typescript', 'nodejs'], color1: '#f7df1e', color2: '#f0db4f' },
+                { id: 'python', name: 'Python', icon: '🐍', category: 'Backend & AI', layer: 0, layerName: 'Core Foundations', activation: 92, rx: 0.12, ry: 0.88,
+                    desc: 'Versatile programming language powering AI models, backend services, and scripts.', connectedTo: ['nodejs', 'mysql', 'java'], color1: '#3776ab', color2: '#ffd43b' },
+
+                // Layer 1: Frameworks & Libraries
+                { id: 'react', name: 'React.js', icon: '⚛️', category: 'Frontend Library', layer: 1, layerName: 'Frameworks & Libraries', activation: 94, rx: 0.38, ry: 0.20,
+                    desc: 'Component-driven UI library with Virtual DOM for fast SPAs.', connectedTo: ['tailwind', 'typescript', 'nodejs'], color1: '#61dafb', color2: '#282c34' },
+                { id: 'tailwind', name: 'Tailwind CSS', icon: '🌊', category: 'UI Design System', layer: 1, layerName: 'Frameworks & Libraries', activation: 92, rx: 0.38, ry: 0.50,
+                    desc: 'Utility-first styling framework for modular responsive design systems.', connectedTo: ['react', 'php'], color1: '#38bdf8', color2: '#0369a1' },
+                { id: 'typescript', name: 'TypeScript', icon: '📘', category: 'Static Typing', layer: 1, layerName: 'Frameworks & Libraries', activation: 88, rx: 0.38, ry: 0.80,
+                    desc: 'Typed JavaScript superset ensuring type safety and robust codebases.', connectedTo: ['react', 'nodejs'], color1: '#3178c6', color2: '#235a97' },
+
+                // Layer 2: Backend & Databases
+                { id: 'nodejs', name: 'Node.js', icon: '🟢', category: 'Runtime Engine', layer: 2, layerName: 'Backend & Databases', activation: 90, rx: 0.64, ry: 0.15,
+                    desc: 'Event-driven asynchronous JavaScript runtime for high-throughput backends.', connectedTo: ['mysql', 'git'], color1: '#68a063', color2: '#303030' },
+                { id: 'php', name: 'PHP Engine', icon: '🐘', category: 'Server Scripting', layer: 2, layerName: 'Backend & Databases', activation: 88, rx: 0.64, ry: 0.40,
+                    desc: 'Server-side processing language powering dynamic web APIs and legacy systems.', connectedTo: ['mysql', 'git'], color1: '#777bb3', color2: '#4f5b93' },
+                { id: 'mysql', name: 'MySQL DB', icon: '🗄️', category: 'Relational DB', layer: 2, layerName: 'Backend & Databases', activation: 91, rx: 0.64, ry: 0.65,
+                    desc: 'Relational database engine for structured data storage, joins, and indexing.', connectedTo: ['git', 'sysarch'], color1: '#00758f', color2: '#f29111' },
+                { id: 'java', name: 'Java Core', icon: '☕', category: 'Enterprise Language', layer: 2, layerName: 'Backend & Databases', activation: 85, rx: 0.64, ry: 0.88,
+                    desc: 'Object-oriented programming language for enterprise software & android apps.', connectedTo: ['sysarch', 'git'], color1: '#ed8b00', color2: '#5382a1' },
+
+                // Layer 3: DevOps & System Architecture
+                { id: 'git', name: 'Git & VCS', icon: '🔧', category: 'Version Control', layer: 3, layerName: 'DevOps & Architecture', activation: 96, rx: 0.88, ry: 0.30,
+                    desc: 'Distributed version control system for code management & collaborative workflows.', connectedTo: ['sysarch'], color1: '#f05032', color2: '#de4c36' },
+                { id: 'sysarch', name: 'System Arch', icon: '🌐', category: 'Architecture', layer: 3, layerName: 'DevOps & Architecture', activation: 90, rx: 0.88, ry: 0.70,
+                    desc: 'Full-stack system architecture design, API orchestration, and deployment.', connectedTo: [], color1: '#a29bfe', color2: '#6c5ce7' }
+            ];
+
+            let skillNodes = [];
+            let connections = [];
+
+            function buildNetwork() {
+                skillNodes = rawSkillNodes.map((n, i) => ({
+                    ...n,
+                    baseR: 24,
+                    currentR: 24,
+                    hoverProgress: 0,
+                    pulsePhase: i * 0.7,
+                    actionPotential: 0,
+                    glowPhase: Math.random() * Math.PI * 2
+                }));
+
+                const connSet = new Set();
+                connections = [];
+                skillNodes.forEach(node => {
+                    (node.connectedTo || []).forEach(targetId => {
+                        const key = [node.id, targetId].sort().join('--');
+                        if (!connSet.has(key)) {
+                            connSet.add(key);
+                            const targetNode = skillNodes.find(n => n.id === targetId);
+                            if (targetNode) {
+                                connections.push({
+                                    from: node,
+                                    to: targetNode,
+                                    particles: [
+                                        { t: Math.random(), speed: 0.003 + Math.random() * 0.003 },
+                                        { t: Math.random(), speed: 0.0025 + Math.random() * 0.0035 },
+                                        { t: Math.random(), speed: 0.002 + Math.random() * 0.004 }
+                                    ],
+                                    glowIntensity: 0
+                                });
+                            }
+                        }
+                    });
+                });
+            }
+
+            function calcNodePositions() {
+                // Guarantee safe vertical spacing so nodes NEVER obscure the header or hint bar
+                const safeTop = 135;
+                const safeBottom = Math.max(height - 95, safeTop + 300);
+                const safeHeight = safeBottom - safeTop;
+
+                const isMobile = width < 768;
+
+                skillNodes.forEach(n => {
+                    if (isMobile) {
+                        // 2 vertical staggered columns on small screens
+                        const isRightCol = n.layer >= 2;
+                        n.baseX = width * (isRightCol ? 0.72 : 0.28);
+                        const colIdx = isRightCol ? (n.layer === 2 ? (n.ry < 0.5 ? 0.1 : 0.35) : (n.ry < 0.5 ? 0.6 : 0.85))
+                                                  : (n.layer === 0 ? (n.ry < 0.3 ? 0.08 : n.ry < 0.6 ? 0.32 : 0.56) : (n.ry < 0.5 ? 0.78 : 0.94));
+                        n.baseY = safeTop + colIdx * safeHeight;
+                    } else {
+                        // Clean 4-layer ANN architecture across width
+                        n.baseX = width * (0.10 + n.layer * 0.265);
+                        n.baseY = safeTop + n.ry * safeHeight;
+                    }
+
+                    if (n.x === undefined) {
+                        n.x = n.baseX;
+                        n.y = n.baseY;
+                    }
+                });
+            }
+
+            function resize() {
+                width = Math.max(section.clientWidth || 0, window.innerWidth || 1000, 320);
+                height = Math.max(section.clientHeight || 0, window.innerHeight * 1.15 || 850, 750);
+                canvas.width = width;
+                canvas.height = height;
+                if (skillNodes.length === 0) {
+                    buildNetwork();
+                }
+                calcNodePositions();
+            }
+
+            // --- Mouse & Touch Tracking ---
+            section.addEventListener('mousemove', (e) => {
+                const rect = canvas.getBoundingClientRect();
+                mouseX = e.clientX - rect.left;
+                mouseY = e.clientY - rect.top;
+            });
+            section.addEventListener('mouseleave', () => {
+                mouseX = -1000;
+                mouseY = -1000;
+                hoveredNode = null;
+                if (!pinnedSkillNode && hud) hud.classList.remove('active');
+            });
+
+            // --- Click / Pin Node ---
+            document.addEventListener('click', (e) => {
+                const hudEl = document.getElementById('skills-hud');
+                if (hudEl && hudEl.contains(e.target)) return;
+                if (firePulseBtn && firePulseBtn.contains(e.target)) return;
+
+                const rect = canvas.getBoundingClientRect();
+                const clickX = e.clientX - rect.left;
+                const clickY = e.clientY - rect.top;
+
+                let clickedNode = null;
+                if (skillNodes.length > 0 && (e.target === canvas || section.contains(e.target))) {
+                    skillNodes.forEach(n => {
+                        const dist = Math.hypot(clickX - n.x, clickY - n.y);
+                        if (dist <= n.currentR + 22) clickedNode = n;
+                    });
+                }
+
+                if (clickedNode) {
+                    pinnedSkillNode = clickedNode;
+                    clickedNode.actionPotential = 1.0;
+                    updateSkillsHud(clickedNode, true);
+                } else if (pinnedSkillNode) {
+                    pinnedSkillNode = null;
+                    if (hudEl) hudEl.classList.remove('active');
+                }
+            });
+
+            if (hudCloseBtn) {
+                hudCloseBtn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    pinnedSkillNode = null;
+                    if (hud) hud.classList.remove('active');
+                });
+            }
+
+            // Fire Neural Impulse Button Event
+            if (firePulseBtn) {
+                firePulseBtn.addEventListener('click', () => {
+                    triggerNeuralCascade();
+                });
+            }
+
+            function triggerNeuralCascade() {
+                skillNodes.forEach((n, idx) => {
+                    setTimeout(() => {
+                        n.actionPotential = 1.0;
+                    }, n.layer * 180 + (idx % 3) * 60);
+                });
+            }
+
+            function updateSkillsHud(node, isPinned) {
+                if (!hud) return;
+                document.getElementById('skills-hud-id').textContent =
+                    `${node.layerName} ${isPinned ? '• PINNED' : ''}`;
+                document.getElementById('skills-hud-icon').textContent = node.icon;
+                document.getElementById('skills-hud-title').textContent = node.name;
+                document.getElementById('skills-hud-category').textContent = node.category;
+                document.getElementById('skills-hud-desc').textContent = node.desc;
+                document.getElementById('skills-hud-act-val').textContent = `${node.activation}%`;
+                const actFill = document.getElementById('skills-hud-act-fill');
+                if (actFill) actFill.style.width = `${node.activation}%`;
+
+                const connectedNames = (node.connectedTo || [])
+                    .map(cid => skillNodes.find(sn => sn.id === cid))
+                    .filter(Boolean)
+                    .map(sn => sn.name);
+                document.getElementById('skills-hud-connected').innerHTML = connectedNames.length > 0
+                    ? connectedNames.map(cn => `<span>${cn}</span>`).join('')
+                    : '<span>END NODE</span>';
+
+                const hudW = hud.offsetWidth || 310;
+                const hudH = hud.offsetHeight || 230;
+                const cardX = Math.min(Math.max(node.x - hudW / 2, 12), width - hudW - 12);
+                let cardY;
+                if (node.y > height * 0.55) {
+                    cardY = Math.max(10, node.y - hudH - node.currentR - 18);
+                } else {
+                    cardY = Math.min(height - hudH - 10, node.y + node.currentR + 25);
+                }
+                hud.style.left = `${cardX}px`;
+                hud.style.top = `${cardY}px`;
+                hud.classList.add('active');
+            }
+
+            // --- Canvas Renderers ---
+            function drawGrid() {
+                ctx.save();
+                const spacing = 60;
+                ctx.strokeStyle = 'rgba(108, 92, 231, 0.05)';
+                ctx.lineWidth = 0.6;
+
+                for (let x = spacing; x < width; x += spacing) {
+                    ctx.beginPath();
+                    ctx.moveTo(x, 0);
+                    ctx.lineTo(x, height);
+                    ctx.stroke();
+                }
+                for (let y = spacing; y < height; y += spacing) {
+                    ctx.beginPath();
+                    ctx.moveTo(0, y);
+                    ctx.lineTo(width, y);
+                    ctx.stroke();
+                }
+
+                ctx.restore();
+            }
+
+            function drawConnection(conn, intensity) {
+                const fx = conn.from.x;
+                const fy = conn.from.y;
+                const tx = conn.to.x;
+                const ty = conn.to.y;
+
+                // Bezier Curve Control Points for realistic organic synaptic curves
+                const midX = (fx + tx) / 2;
+                const cp1x = midX;
+                const cp1y = fy;
+                const cp2x = midX;
+                const cp2y = ty;
+
+                // Base Synapse Line
+                ctx.beginPath();
+                ctx.moveTo(fx, fy);
+                ctx.bezierCurveTo(cp1x, cp1y, cp2x, cp2y, tx, ty);
+                ctx.strokeStyle = `rgba(108, 92, 231, ${0.16 + intensity * 0.45})`;
+                ctx.lineWidth = 1.2 + intensity * 2.2;
+                ctx.stroke();
+
+                // Synapse Glow Line on High Activation
+                if (intensity > 0.05) {
+                    ctx.beginPath();
+                    ctx.moveTo(fx, fy);
+                    ctx.bezierCurveTo(cp1x, cp1y, cp2x, cp2y, tx, ty);
+                    ctx.strokeStyle = `rgba(0, 242, 254, ${intensity * 0.45})`;
+                    ctx.lineWidth = 3 + intensity * 6;
+                    ctx.stroke();
+                }
+
+                // Data / Impulse Particles along Bezier curve
+                conn.particles.forEach(p => {
+                    p.t += p.speed;
+                    if (p.t > 1) {
+                        p.t -= 1;
+                        conn.to.actionPotential = Math.max(conn.to.actionPotential || 0, 0.7);
+                    }
+
+                    // Cubic Bezier calculation
+                    const u = 1 - p.t;
+                    const tt = p.t * p.t;
+                    const uu = u * u;
+                    const uuu = uu * u;
+                    const ttt = tt * p.t;
+
+                    const px = uuu * fx + 3 * uu * p.t * cp1x + 3 * u * tt * cp2x + ttt * tx;
+                    const py = uuu * fy + 3 * uu * p.t * cp1y + 3 * u * tt * cp2y + ttt * ty;
+
+                    const alpha = 0.55 + intensity * 0.45;
+                    const pGlow = ctx.createRadialGradient(px, py, 0, px, py, 5 + intensity * 4);
+                    pGlow.addColorStop(0, `rgba(0, 242, 254, ${alpha})`);
+                    pGlow.addColorStop(0.5, `rgba(162, 155, 254, ${alpha * 0.4})`);
+                    pGlow.addColorStop(1, 'transparent');
+
+                    ctx.beginPath();
+                    ctx.arc(px, py, 5 + intensity * 4, 0, Math.PI * 2);
+                    ctx.fillStyle = pGlow;
+                    ctx.fill();
+
+                    ctx.beginPath();
+                    ctx.arc(px, py, 2 + intensity * 1.5, 0, Math.PI * 2);
+                    ctx.fillStyle = '#ffffff';
+                    ctx.fill();
+                });
+            }
+
+            function drawSkillNode(n, isHovered) {
+                const r = n.currentR;
+                const x = n.x;
+                const y = n.y;
+
+                // Action Potential shockwave ring
+                if (n.actionPotential > 0.02) {
+                    const waveR = r + (1 - n.actionPotential) * 45;
+                    ctx.beginPath();
+                    ctx.arc(x, y, waveR, 0, Math.PI * 2);
+                    ctx.strokeStyle = `rgba(0, 242, 254, ${n.actionPotential * 0.8})`;
+                    ctx.lineWidth = 2 * n.actionPotential;
+                    ctx.stroke();
+                }
+
+                // Outer ambient aura
+                const auraR = r + 18 + n.hoverProgress * 20 + Math.sin(t * 2.5 + n.pulsePhase) * 4;
+                const auraGrad = ctx.createRadialGradient(x, y, r * 0.6, x, y, auraR);
+                auraGrad.addColorStop(0, n.color1 + '99');
+                auraGrad.addColorStop(0.4, n.color1 + '25');
+                auraGrad.addColorStop(1, 'transparent');
+                ctx.beginPath();
+                ctx.arc(x, y, auraR, 0, Math.PI * 2);
+                ctx.fillStyle = auraGrad;
+                ctx.fill();
+
+                // Rotating Tech Orbit Ring
+                ctx.save();
+                ctx.translate(x, y);
+                ctx.rotate(t * 0.5 + n.pulsePhase);
+                ctx.beginPath();
+                ctx.arc(0, 0, r + 4, 0, Math.PI * 2);
+                ctx.strokeStyle = isHovered ? '#00f2fe' : n.color1 + '88';
+                ctx.lineWidth = isHovered ? 2.5 : 1.5;
+                ctx.setLineDash([4, 8]);
+                ctx.stroke();
+                ctx.restore();
+
+                // Inner Nucleus Gradient
+                const innerGrad = ctx.createRadialGradient(x - r * 0.25, y - r * 0.3, r * 0.05, x, y, r);
+                innerGrad.addColorStop(0, '#ffffff');
+                innerGrad.addColorStop(0.25, n.color1);
+                innerGrad.addColorStop(0.75, n.color2);
+                innerGrad.addColorStop(1, '#050614');
+                ctx.beginPath();
+                ctx.arc(x, y, r, 0, Math.PI * 2);
+                ctx.fillStyle = innerGrad;
+                ctx.fill();
+
+                // Concentric inner dash circle
+                ctx.beginPath();
+                ctx.arc(x, y, r * 0.55, 0, Math.PI * 2);
+                ctx.strokeStyle = 'rgba(255, 255, 255, 0.35)';
+                ctx.lineWidth = 0.8;
+                ctx.setLineDash([2, 4]);
+                ctx.stroke();
+                ctx.setLineDash([]);
+
+                // Node Label
+                ctx.font = `700 ${isHovered ? '13px' : '11px'} "Space Grotesk", sans-serif`;
+                ctx.fillStyle = '#ffffff';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText(n.name, x, y);
+
+                // Icon Badge below node
+                const badgeY = y + r + 15;
+                ctx.font = `${isHovered ? '15px' : '13px'} "Space Grotesk", sans-serif`;
+                ctx.fillStyle = isHovered ? '#ffffff' : 'rgba(200, 215, 245, 0.85)';
+                ctx.fillText(n.icon, x, badgeY);
+            }
+
+            // --- Main Animation Loop ---
+            function loop() {
+                ctx.clearRect(0, 0, width, height);
+                t += 0.016;
+
+                // Decay Action Potentials
+                skillNodes.forEach(n => {
+                    if (n.actionPotential > 0.001) {
+                        n.actionPotential *= 0.94;
+                    } else {
+                        n.actionPotential = 0;
+                    }
+                });
+
+                // Background
+                drawGrid();
+
+                // Subtle drifting synaptic particles
+                ctx.fillStyle = 'rgba(0, 242, 254, 0.22)';
+                for (let i = 0; i < 18; i++) {
+                    const ax = (Math.sin(t * 0.5 + i * 2.1) * 0.45 + 0.5) * width;
+                    const ay = (Math.cos(t * 0.45 + i * 1.7) * 0.45 + 0.5) * height;
+                    ctx.beginPath();
+                    ctx.arc(ax, ay, 1.2, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+
+                // Smooth position drift
+                skillNodes.forEach(n => {
+                    const driftX = Math.sin(t * 0.6 + n.pulsePhase) * 6;
+                    const driftY = Math.cos(t * 0.55 + n.pulsePhase) * 5;
+                    const targetX = n.baseX + driftX;
+                    const targetY = n.baseY + driftY;
+                    n.x += (targetX - n.x) * 0.08;
+                    n.y += (targetY - n.y) * 0.08;
+                });
+
+                // Hover Detection
+                hoveredNode = null;
+                let minDist = 9999;
+                skillNodes.forEach(n => {
+                    const dist = Math.hypot(mouseX - n.x, mouseY - n.y);
+                    if (dist < n.currentR + 24 && dist < minDist) {
+                        minDist = dist;
+                        hoveredNode = n;
+                    }
+                });
+
+                // Update Hover & Scale State
+                skillNodes.forEach(n => {
+                    const isHovered = (n === hoveredNode || n === pinnedSkillNode);
+                    n.hoverProgress += ((isHovered ? 1 : 0) - n.hoverProgress) * 0.15;
+                    n.currentR = n.baseR + n.hoverProgress * 10;
+                });
+
+                // Highlighted Nodes & Axon Paths
+                const highlightedIds = new Set();
+                const activeNode = pinnedSkillNode || hoveredNode;
+                if (activeNode) {
+                    highlightedIds.add(activeNode.id);
+                    (activeNode.connectedTo || []).forEach(cid => highlightedIds.add(cid));
+                    // Also add nodes that point TO activeNode
+                    skillNodes.forEach(sn => {
+                        if ((sn.connectedTo || []).includes(activeNode.id)) {
+                            highlightedIds.add(sn.id);
+                        }
+                    });
+                }
+
+                // Update connection glow
+                connections.forEach(conn => {
+                    const isHighlighted = activeNode && (
+                        conn.from.id === activeNode.id || conn.to.id === activeNode.id ||
+                        (highlightedIds.has(conn.from.id) && highlightedIds.has(conn.to.id))
+                    );
+                    conn.glowIntensity += ((isHighlighted ? 1 : 0) - conn.glowIntensity) * 0.14;
+                });
+
+                // Draw connections
+                connections.forEach(conn => {
+                    drawConnection(conn, conn.glowIntensity);
+                });
+
+                // Draw nodes
+                skillNodes.forEach(n => {
+                    const isHovered = (n === hoveredNode || n === pinnedSkillNode);
+                    if (activeNode && !highlightedIds.has(n.id) && n !== activeNode) {
+                        ctx.globalAlpha = 0.4;
+                    }
+                    drawSkillNode(n, isHovered);
+                    ctx.globalAlpha = 1.0;
+                });
+
+                // Active Node Glow Ring
+                if (activeNode) {
+                    ctx.beginPath();
+                    ctx.arc(activeNode.x, activeNode.y, activeNode.currentR + 9, 0, Math.PI * 2);
+                    ctx.strokeStyle = '#00f2fe';
+                    ctx.lineWidth = 2.5;
+                    ctx.setLineDash([5, 3]);
+                    ctx.stroke();
+                    ctx.setLineDash([]);
+                }
+
+                // HUD Position update
+                const displayNode = pinnedSkillNode || hoveredNode;
+                if (displayNode) {
+                    updateSkillsHud(displayNode, pinnedSkillNode === displayNode);
+                } else if (!pinnedSkillNode && hud) {
+                    hud.classList.remove('active');
+                }
+
+                requestAnimationFrame(loop);
+            }
+
+            // --- Initialize ---
+            window.addEventListener('resize', resize);
+            buildNetwork();
+            resize();
+            loop();
+        })();
+    </script>
+
+    <!-- ===============================
+     IMMERSIVE SOLAR SYSTEM ENGINE (PROJECTS)
      =============================== -->
     <script>
         let currentProjectsMode = 'matrix';
         let pinnedNode = null;
+
         function unpinHudCard(e) {
             if (e) e.stopPropagation();
             pinnedNode = null;
@@ -2067,11 +2838,9 @@
         function updateOverlayVisibility() {
             if (currentProjectsMode !== 'matrix') return;
             if (!projectsSection) return;
-
             const rect = projectsSection.getBoundingClientRect();
             const vh = window.innerHeight;
             const isFullCenteredView = Math.abs(rect.top) <= vh * 0.45 || (rect.top <= 120 && rect.bottom >= vh - 120);
-
             if (isFullCenteredView) {
                 if (openingHeader) openingHeader.classList.add('overlay-hidden');
                 if (bottomBar) bottomBar.classList.add('overlay-hidden');
@@ -2093,11 +2862,11 @@
             const hud = document.getElementById('node-cursor-hud');
             const section = document.getElementById('projects');
             let nodes = null;
-
             let width = 1200,
                 height = 800;
             let effectiveH = 800,
                 offsetY = 0;
+            let hoverNode = null;
 
             function updateNodeBasePositions() {
                 effectiveH = Math.min(height, Math.max(window.innerHeight || 800, 750));
@@ -2132,184 +2901,72 @@
                 if (!pinnedNode && hud) hud.classList.remove('active');
             });
 
-            // Click listener for pinning planet HUD cards & outside unpinning
             document.addEventListener('click', (e) => {
                 if (currentProjectsMode !== 'matrix') return;
-                
-                const hud = document.getElementById('node-cursor-hud');
-                
-                // If clicked inside the HUD card itself, keep pinned
-                if (hud && hud.contains(e.target)) return;
-
-                // Check if click was on a planet canvas node
+                const hudEl = document.getElementById('node-cursor-hud');
+                if (hudEl && hudEl.contains(e.target)) return;
                 const rect = canvas.getBoundingClientRect();
                 const clickX = e.clientX - rect.left;
                 const clickY = e.clientY - rect.top;
-                
                 let clickedPlanet = null;
                 if (nodes && (e.target === canvas || section.contains(e.target))) {
                     nodes.forEach(n => {
                         const dist = Math.hypot(clickX - n.x, clickY - n.y);
-                        if (dist <= n.currentRadius + 22) {
-                            clickedPlanet = n;
-                        }
+                        if (dist <= n.currentRadius + 22) clickedPlanet = n;
                     });
                 }
-
                 if (clickedPlanet) {
-                    // Clicked a planet -> PIN IT! Card stays stuck until X or outside click!
                     pinnedNode = clickedPlanet;
                 } else if (pinnedNode) {
-                    // Clicked outside card and outside planets -> UNPIN & CLOSE!
                     pinnedNode = null;
-                    if (hud) hud.classList.remove('active');
+                    if (hudEl) hudEl.classList.remove('active');
                 }
             });
 
-            const rawNodes = [{
-                id: '01',
-                rx: 0.32,
-                ry: 0.80,
-                type: 'mercury',
-                name: 'MERCURY',
-                title: 'Smart Exam Planner',
-                icon: '📋',
-                desc: 'AI-powered exam seating management & allocation platform.',
-                tags: ['AI', 'Python', 'Web'],
-                url: 'https://vip007vishal.github.io/SEP_web/',
-                baseR: 18,
-                color1: '#b0b8c8',
-                color2: '#3a3f4a',
-                ringColor: 'transparent',
-                hasRing: false,
-                hasMoon: false
-            }, {
-                id: '02',
-                rx: 0.18,
-                ry: 0.65,
-                type: 'venus',
-                name: 'VENUS',
-                title: 'Virtual Company Simulator',
-                icon: '🏢',
-                desc: 'Simulation platform for recruitment practice with real-time feedback.',
-                tags: ['React', 'Node.js', 'AI'],
-                url: 'https://vip007vishal.github.io/VCS_web/',
-                baseR: 24,
-                color1: '#f5deb3',
-                color2: '#c4a35a',
-                ringColor: 'transparent',
-                hasRing: false,
-                hasMoon: false
-            }, {
-                id: '04',
-                rx: 0.24,
-                ry: 0.38,
-                type: 'earth',
-                name: 'EARTH',
-                title: 'Jeevan Dhara 365',
-                icon: '🌾',
-                desc: 'IoT-based smart agriculture monitoring system for real-time crop insights.',
-                tags: ['IoT', 'Sensors', 'Dashboard'],
-                url: 'https://vip007vishal.github.io/JD365_web/',
-                baseR: 28,
-                color1: '#4da6ff',
-                color2: '#003d80',
-                ringColor: 'transparent',
-                hasRing: false,
-                hasMoon: true,
-                moonDist: 38,
-                moonR: 5
-            }, {
-                id: '07',
-                rx: 0.50,
-                ry: 0.22,
-                type: 'mars',
-                name: 'MARS',
-                title: 'Recruitment Management System',
-                icon: '📊',
-                desc: 'Applicant tracking system built using PHP & MySQL with dashboard analytics.',
-                tags: ['PHP', 'MySQL', 'Bootstrap'],
-                url: 'https://vip007vishal.github.io/CRM_web/',
-                baseR: 22,
-                color1: '#e07050',
-                color2: '#6b2a1a',
-                ringColor: 'rgba(224,112,80,0.35)',
-                hasRing: false,
-                hasMoon: true,
-                moonDist: 34,
-                moonR: 3
-            }, {
-                id: '◉',
-                rx: 0.50,
-                ry: 0.54,
-                type: 'sun',
-                name: 'THE SUN',
-                isCore: true,
-                title: 'Seven\'s Core Engine',
-                icon: '◉',
-                desc: 'Central interactive matrix unifying computer science projects.',
-                tags: ['Core', 'Matrix'],
-                url: 'https://github.com/vip007vishal',
-                baseR: 60,
-                color1: '#ffac40',
-                color2: '#e89520',
-                ringColor: 'rgba(255,200,60,0.7)',
-                hasRing: true,
-                hasMoon: false
-            }, {
-                id: '05',
-                rx: 0.68,
-                ry: 0.80,
-                type: 'jupiter',
-                name: 'JUPITER',
-                title: '3D BMW Website',
-                icon: '🚗',
-                desc: 'Interactive 3D landing page with immersive GSAP animations.',
-                tags: ['Three.js', 'GSAP', 'WebGL'],
-                url: 'https://vip007vishal.github.io/BMW_web/index.html',
-                baseR: 36,
-                color1: '#e8cfa0',
-                color2: '#8b5a2b',
-                ringColor: 'transparent',
-                hasRing: false,
-                hasMoon: true,
-                moonDist: 48,
-                moonR: 4
-            }, {
-                id: '06',
-                rx: 0.83,
-                ry: 0.65,
-                type: 'saturn',
-                name: 'SATURN',
-                title: 'Seven\'s Studios',
-                icon: '✨',
-                desc: 'Modern developer portfolio representing identity & client work.',
-                tags: ['HTML5', 'CSS3', 'JS'],
-                url: 'https://vip007vishal.github.io/seven-s-studios/',
-                baseR: 30,
-                color1: '#f5e6c8',
-                color2: '#b8963e',
-                ringColor: 'rgba(245,230,200,0.85)',
-                hasRing: true,
-                hasMoon: false
-            }, {
-                id: '09',
-                rx: 0.76,
-                ry: 0.38,
-                type: 'neptune',
-                name: 'NEPTUNE',
-                title: 'Cybernetic Shader Lab',
-                icon: '⚙️',
-                desc: 'Custom procedural canvas shader & particle interaction engine.',
-                tags: ['Canvas', 'WebGL', 'Shaders'],
-                url: 'https://vip007vishal.github.io/BMW_web/index.html',
-                baseR: 26,
-                color1: '#5b9bd5',
-                color2: '#1a3a5c',
-                ringColor: 'rgba(91,155,213,0.55)',
-                hasRing: true,
-                hasMoon: false
-            }];
+            const rawNodes = [
+                { id: '01', rx: 0.32, ry: 0.80, type: 'mercury', name: 'MERCURY', title: 'Smart Exam Planner',
+                    icon: '📋', desc: 'AI-powered exam seating management & allocation platform.', tags: ['AI',
+                        'Python', 'Web'
+                    ], url: 'https://vip007vishal.github.io/SEP_web/', baseR: 18, color1: '#b0b8c8',
+                    color2: '#3a3f4a', ringColor: 'transparent', hasRing: false, hasMoon: false },
+                { id: '02', rx: 0.18, ry: 0.65, type: 'venus', name: 'VENUS', title: 'Virtual Company Simulator',
+                    icon: '🏢', desc: 'Simulation platform for recruitment practice with real-time feedback.',
+                    tags: ['React', 'Node.js', 'AI'], url: 'https://vip007vishal.github.io/VCS_web/', baseR: 24,
+                    color1: '#f5deb3', color2: '#c4a35a', ringColor: 'transparent', hasRing: false,
+                hasMoon: false },
+                { id: '04', rx: 0.24, ry: 0.38, type: 'earth', name: 'EARTH', title: 'Jeevan Dhara 365', icon: '🌾',
+                    desc: 'IoT-based smart agriculture monitoring system for real-time crop insights.', tags: ['IoT',
+                        'Sensors', 'Dashboard'
+                    ], url: 'https://vip007vishal.github.io/JD365_web/', baseR: 28, color1: '#4da6ff',
+                    color2: '#003d80', ringColor: 'transparent', hasRing: false, hasMoon: true, moonDist: 38,
+                    moonR: 5 },
+                { id: '07', rx: 0.50, ry: 0.22, type: 'mars', name: 'MARS', title: 'Recruitment Management System',
+                    icon: '📊', desc: 'Applicant tracking system built using PHP & MySQL with dashboard analytics.',
+                    tags: ['PHP', 'MySQL', 'Bootstrap'], url: 'https://vip007vishal.github.io/CRM_web/', baseR: 22,
+                    color1: '#e07050', color2: '#6b2a1a', ringColor: 'rgba(224,112,80,0.35)', hasRing: false,
+                    hasMoon: true, moonDist: 34, moonR: 3 },
+                { id: '◉', rx: 0.50, ry: 0.54, type: 'sun', name: 'THE SUN', isCore: true,
+                    title: 'Seven\'s Core Engine', icon: '◉',
+                    desc: 'Central interactive matrix unifying computer science projects.', tags: ['Core', 'Matrix'],
+                    url: 'https://github.com/vip007vishal', baseR: 60, color1: '#ffac40', color2: '#e89520',
+                    ringColor: 'rgba(255,200,60,0.7)', hasRing: true, hasMoon: false },
+                { id: '05', rx: 0.68, ry: 0.80, type: 'jupiter', name: 'JUPITER', title: '3D BMW Website',
+                    icon: '🚗', desc: 'Interactive 3D landing page with immersive GSAP animations.', tags: ['Three.js',
+                        'GSAP', 'WebGL'
+                    ], url: 'https://vip007vishal.github.io/BMW_web/index.html', baseR: 36, color1: '#e8cfa0',
+                    color2: '#8b5a2b', ringColor: 'transparent', hasRing: false, hasMoon: true, moonDist: 48,
+                    moonR: 4 },
+                { id: '06', rx: 0.83, ry: 0.65, type: 'saturn', name: 'SATURN', title: 'Seven\'s Studios',
+                    icon: '✨', desc: 'Modern developer portfolio representing identity & client work.', tags: [
+                        'HTML5', 'CSS3', 'JS'
+                    ], url: 'https://vip007vishal.github.io/seven-s-studios/', baseR: 30, color1: '#f5e6c8',
+                    color2: '#b8963e', ringColor: 'rgba(245,230,200,0.85)', hasRing: true, hasMoon: false },
+                { id: '09', rx: 0.76, ry: 0.38, type: 'neptune', name: 'NEPTUNE', title: 'Cybernetic Shader Lab',
+                    icon: '⚙️', desc: 'Custom procedural canvas shader & particle interaction engine.', tags: [
+                        'Canvas', 'WebGL', 'Shaders'
+                    ], url: 'https://vip007vishal.github.io/BMW_web/index.html', baseR: 26, color1: '#5b9bd5',
+                    color2: '#1a3a5c', ringColor: 'rgba(91,155,213,0.55)', hasRing: true, hasMoon: false }
+            ];
 
             nodes = rawNodes.map((n, i) => ({
                 ...n,
@@ -2329,7 +2986,6 @@
             window.addEventListener('resize', resize);
             resize();
 
-            // Deep space starfield
             let stars = [];
             const starColors = ['#ffffff', '#e0f2fe', '#bae6fd', '#fef08a', '#f3e8ff', '#ec4899', '#a5f3fc',
                 '#fde68a'];
@@ -2345,7 +3001,6 @@
                 });
             }
 
-            // Asteroid belt
             let asteroids = [];
             for (let i = 0; i < 140; i++) {
                 asteroids.push({
@@ -2358,7 +3013,6 @@
                 });
             }
 
-            // Comets
             let comets = [];
 
             function spawnComet() {
@@ -2372,16 +3026,11 @@
                 });
             }
 
-            // ===============================
-            // PHOTOREALISTIC PLANET RENDERER
-            // ===============================
             function drawRealisticPlanet(n, r, isHovered, t) {
                 ctx.save();
                 ctx.beginPath();
                 ctx.arc(n.x, n.y, r, 0, Math.PI * 2);
                 ctx.clip();
-
-                // --- 3D Sphere Base Gradient ---
                 const lightX = n.x - r * 0.38;
                 const lightY = n.y - r * 0.42;
                 const sphereGrad = ctx.createRadialGradient(lightX, lightY, r * 0.04, n.x + r * 0.3, n.y + r * 0.3, r *
@@ -2392,15 +3041,10 @@
                 sphereGrad.addColorStop(1, '#010308');
                 ctx.fillStyle = sphereGrad;
                 ctx.fill();
-
-                // --- Surface Details per Planet Type ---
                 ctx.save();
                 ctx.translate(n.x, n.y);
                 const rot = n.rotationAngle;
-
                 if (n.type === 'sun') {
-                    // === THE SUN: Granular photosphere, corona, flares ===
-                    // Granulation
                     ctx.fillStyle = 'rgba(255,255,220,0.5)';
                     for (let g = 0; g < 30; g++) {
                         const gx = (Math.sin(g * 2.7 + t * 0.3) * r * 0.7);
@@ -2410,7 +3054,6 @@
                         ctx.arc(gx, gy, gr, 0, Math.PI * 2);
                         ctx.fill();
                     }
-                    // Sunspots
                     ctx.fillStyle = 'rgba(80,20,0,0.7)';
                     for (let s = 0; s < 5; s++) {
                         const sx = Math.cos(n.sunspotPhase + s * 1.3) * r * 0.55;
@@ -2425,7 +3068,6 @@
                         ctx.fill();
                         ctx.fillStyle = 'rgba(80,20,0,0.7)';
                     }
-                    // Solar flare arcs
                     ctx.strokeStyle = 'rgba(255,180,30,0.7)';
                     ctx.lineWidth = 2.5;
                     for (let f = 0; f < 3; f++) {
@@ -2435,7 +3077,6 @@
                         ctx.stroke();
                     }
                 } else if (n.type === 'mercury') {
-                    // === MERCURY: Heavily cratered grey surface ===
                     ctx.fillStyle = 'rgba(60,65,75,0.5)';
                     ctx.fillRect(-r, -r, r * 2, r * 2);
                     for (let c = 0; c < 22; c++) {
@@ -2449,7 +3090,6 @@
                         ctx.strokeStyle = 'rgba(180,185,195,0.5)';
                         ctx.lineWidth = 0.8;
                         ctx.stroke();
-                        // Ray systems from larger craters
                         if (cr > r * 0.06) {
                             ctx.strokeStyle = 'rgba(200,205,215,0.3)';
                             ctx.lineWidth = 0.5;
@@ -2463,7 +3103,6 @@
                         }
                     }
                 } else if (n.type === 'venus') {
-                    // === VENUS: Swirling sulfuric cloud bands ===
                     for (let b = 0; b < 10; b++) {
                         const by = -r + b * r * 0.2;
                         ctx.fillStyle = `rgba(240,220,180,${0.25 + b * 0.03})`;
@@ -2476,11 +3115,8 @@
                     ctx.ellipse(0, -r * 0.2, r * 0.9, r * 0.2, 0.1, 0, Math.PI * 2);
                     ctx.fill();
                 } else if (n.type === 'earth') {
-                    // === EARTH: Blue oceans, green continents, white clouds ===
-                    // Oceans
                     ctx.fillStyle = 'rgba(30,120,220,0.8)';
                     ctx.fillRect(-r, -r, r * 2, r * 2);
-                    // Continents
                     ctx.fillStyle = 'rgba(60,160,60,0.7)';
                     ctx.beginPath();
                     ctx.ellipse(-r * 0.15, -r * 0.2, r * 0.5, r * 0.35, 0.4, 0, Math.PI * 2);
@@ -2492,7 +3128,6 @@
                     ctx.beginPath();
                     ctx.ellipse(r * 0.2, -r * 0.3, r * 0.35, r * 0.25, 0.15, 0, Math.PI * 2);
                     ctx.fill();
-                    // Polar ice caps
                     ctx.fillStyle = 'rgba(255,255,255,0.8)';
                     ctx.beginPath();
                     ctx.ellipse(0, -r * 0.75, r * 0.5, r * 0.14, 0, 0, Math.PI * 2);
@@ -2500,7 +3135,6 @@
                     ctx.beginPath();
                     ctx.ellipse(0, r * 0.75, r * 0.45, r * 0.16, 0, 0, Math.PI * 2);
                     ctx.fill();
-                    // Clouds
                     ctx.fillStyle = 'rgba(255,255,255,0.45)';
                     for (let cl = 0; cl < 8; cl++) {
                         const clx = Math.sin(cl * 1.8 + t * 0.02) * r * 0.6;
@@ -2510,10 +3144,8 @@
                         ctx.fill();
                     }
                 } else if (n.type === 'mars') {
-                    // === MARS: Rusty red with dark highlands & polar caps ===
                     ctx.fillStyle = 'rgba(200,90,40,0.7)';
                     ctx.fillRect(-r, -r, r * 2, r * 2);
-                    // Darker highland regions
                     ctx.fillStyle = 'rgba(140,50,20,0.5)';
                     ctx.beginPath();
                     ctx.ellipse(r * 0.1, -r * 0.3, r * 0.5, r * 0.35, 0.3, 0, Math.PI * 2);
@@ -2521,7 +3153,6 @@
                     ctx.beginPath();
                     ctx.ellipse(-r * 0.3, r * 0.2, r * 0.4, r * 0.3, -0.4, 0, Math.PI * 2);
                     ctx.fill();
-                    // Polar CO2 caps
                     ctx.fillStyle = 'rgba(255,250,240,0.85)';
                     ctx.beginPath();
                     ctx.ellipse(0, -r * 0.7, r * 0.4, r * 0.16, 0, 0, Math.PI * 2);
@@ -2529,7 +3160,6 @@
                     ctx.beginPath();
                     ctx.ellipse(0, r * 0.7, r * 0.38, r * 0.15, 0, 0, Math.PI * 2);
                     ctx.fill();
-                    // Valles Marineris canyon hint
                     ctx.strokeStyle = 'rgba(60,20,8,0.55)';
                     ctx.lineWidth = 2;
                     ctx.beginPath();
@@ -2537,10 +3167,8 @@
                     ctx.quadraticCurveTo(0, r * 0.2, r * 0.5, r * 0.05);
                     ctx.stroke();
                 } else if (n.type === 'jupiter') {
-                    // === JUPITER: Banded gas giant with Great Red Spot ===
-                    const bandColors = ['#e8cfa0', '#d4a96a', '#c4945a', '#e0c080', '#b88040', '#d8b870',
-                        '#c09050', '#e5d0a5', '#ba7a3a', '#dcc090'
-                    ];
+                    const bandColors = ['#e8cfa0', '#d4a96a', '#c4945a', '#e0c080', '#b88040', '#d8b870', '#c09050',
+                        '#e5d0a5', '#ba7a3a', '#dcc090'];
                     for (let b = 0; b < 10; b++) {
                         const by = -r + b * r * 0.2 + Math.sin(b * 1.5 + t * 0.01) * r * 0.04;
                         ctx.fillStyle = bandColors[b];
@@ -2548,7 +3176,6 @@
                         ctx.ellipse(0, by, r * 1.02, r * 0.13, 0, 0, Math.PI * 2);
                         ctx.fill();
                     }
-                    // Turbulent edges
                     for (let b = 0; b < 9; b++) {
                         const by = -r + (b + 0.5) * r * 0.2;
                         ctx.strokeStyle = 'rgba(180,120,60,0.4)';
@@ -2557,7 +3184,6 @@
                         ctx.ellipse(0, by, r * 1.01, r * 0.04, 0, 0, Math.PI * 2);
                         ctx.stroke();
                     }
-                    // Great Red Spot
                     const grsX = r * 0.3;
                     const grsY = r * 0.2;
                     const grsGrad = ctx.createRadialGradient(grsX, grsY, r * 0.02, grsX, grsY, r * 0.18);
@@ -2569,7 +3195,6 @@
                     ctx.ellipse(grsX, grsY, r * 0.18, r * 0.1, 0, 0, Math.PI * 2);
                     ctx.fill();
                 } else if (n.type === 'saturn') {
-                    // === SATURN: Golden bands ===
                     const sBandColors = ['#f5e6c8', '#e8d5a8', '#f0ddb8', '#dcc898', '#f2e0c0', '#e0cc98'];
                     for (let b = 0; b < 6; b++) {
                         const by = -r + b * r * 0.33;
@@ -2579,7 +3204,6 @@
                         ctx.fill();
                     }
                 } else if (n.type === 'neptune') {
-                    // === NEPTUNE: Deep azure with bright cloud streaks ===
                     ctx.fillStyle = 'rgba(50,100,180,0.7)';
                     ctx.fillRect(-r, -r, r * 2, r * 2);
                     for (let b = 0; b < 6; b++) {
@@ -2589,7 +3213,6 @@
                         ctx.ellipse(0, by, r * 1.02, r * 0.16, 0.05, 0, Math.PI * 2);
                         ctx.fill();
                     }
-                    // Bright methane cloud streaks
                     ctx.fillStyle = 'rgba(180,210,255,0.5)';
                     ctx.beginPath();
                     ctx.ellipse(r * 0.1, -r * 0.2, r * 0.5, r * 0.06, 0.1, 0, Math.PI * 2);
@@ -2597,16 +3220,12 @@
                     ctx.beginPath();
                     ctx.ellipse(-r * 0.2, r * 0.3, r * 0.4, r * 0.05, -0.08, 0, Math.PI * 2);
                     ctx.fill();
-                    // Great Dark Spot
                     ctx.fillStyle = 'rgba(10,25,55,0.75)';
                     ctx.beginPath();
                     ctx.ellipse(-r * 0.25, r * 0.1, r * 0.2, r * 0.1, 0, 0, Math.PI * 2);
                     ctx.fill();
                 }
-
-                ctx.restore(); // end translate
-
-                // --- Night-side shadow terminus (all planets except sun) ---
+                ctx.restore();
                 if (!n.isCore) {
                     const shadowGrad = ctx.createRadialGradient(n.x + r * 0.5, n.y + r * 0.5, r * 0.18, n.x, n.y, r * 1.2);
                     shadowGrad.addColorStop(0, 'rgba(2,4,10,0.94)');
@@ -2615,8 +3234,6 @@
                     ctx.fillStyle = shadowGrad;
                     ctx.fill();
                 }
-
-                // --- Specular highlight ---
                 const specGrad = ctx.createRadialGradient(n.x - r * 0.3, n.y - r * 0.35, r * 0.02, n.x - r * 0.15, n.y - r *
                     0.2, r * 0.5);
                 specGrad.addColorStop(0, 'rgba(255,255,255,0.55)');
@@ -2624,10 +3241,7 @@
                 specGrad.addColorStop(1, 'transparent');
                 ctx.fillStyle = specGrad;
                 ctx.fill();
-
-                ctx.restore(); // end clip
-
-                // --- Atmosphere rim glow ---
+                ctx.restore();
                 const auraR = r + (n.isCore ? 30 : 18) + n.hoverProgress * 25;
                 const auraGrad = ctx.createRadialGradient(n.x, n.y, r * 0.88, n.x, n.y, auraR);
                 auraGrad.addColorStop(0, n.color1 + 'dd');
@@ -2637,8 +3251,6 @@
                 ctx.arc(n.x, n.y, auraR, 0, Math.PI * 2);
                 ctx.fillStyle = auraGrad;
                 ctx.fill();
-
-                // --- Outer stroke ---
                 ctx.beginPath();
                 ctx.arc(n.x, n.y, r, 0, Math.PI * 2);
                 ctx.strokeStyle = isHovered ? '#ffffff' : n.color1;
@@ -2646,17 +3258,12 @@
                 ctx.stroke();
             }
 
-            // ===============================
-            // RING RENDERER (Saturn, Neptune, Sun corona ring)
-            // ===============================
             function drawRings(n, r) {
                 ctx.save();
                 ctx.translate(n.x, n.y);
                 const ringTilt = n.type === 'saturn' ? -0.45 : n.type === 'neptune' ? -0.3 : -0.15;
                 ctx.rotate(ringTilt);
-
                 if (n.type === 'saturn') {
-                    // Multi-layered realistic rings
                     const ringDefs = [
                         { outerR: r * 2.7, innerR: r * 2.45, color: 'rgba(220,200,160,0.7)', lw: 6 },
                         { outerR: r * 2.4, innerR: r * 2.2, color: 'rgba(240,225,190,0.85)', lw: 7 },
@@ -2684,7 +3291,6 @@
                     ctx.lineWidth = 2;
                     ctx.stroke();
                 } else if (n.isCore) {
-                    // Sun corona ring
                     ctx.beginPath();
                     ctx.ellipse(0, 0, r * 1.7, r * 0.3, 0, 0, Math.PI * 2);
                     ctx.strokeStyle = n.ringColor;
@@ -2699,26 +3305,16 @@
                 ctx.restore();
             }
 
-            // ===============================
-            // MAIN ANIMATION LOOP
-            // ===============================
-            let t = 0;
+            let t2 = 0;
 
             function loop() {
-                if (currentProjectsMode !== 'matrix') {
-                    requestAnimationFrame(loop);
-                    return;
-                }
+                if (currentProjectsMode !== 'matrix') { requestAnimationFrame(loop); return; }
                 ctx.clearRect(0, 0, width, height);
-                t += 0.016;
-
+                t2 += 0.016;
                 if (Math.random() < 0.008 && comets.length < 3) spawnComet();
-
-                // --- Milky Way Nebula Dust ---
                 const sunNode = nodes.find(n => n.isCore);
                 const sunX = sunNode ? sunNode.x : width * 0.5;
                 const sunY = sunNode ? sunNode.y : offsetY + effectiveH * 0.54;
-
                 ctx.save();
                 const neb1 = ctx.createRadialGradient(sunX, sunY, 80, sunX, sunY, width * 0.7);
                 neb1.addColorStop(0, 'rgba(251,191,36,0.08)');
@@ -2735,8 +3331,6 @@
                 ctx.fillStyle = neb2;
                 ctx.fillRect(0, 0, width, height);
                 ctx.restore();
-
-                // --- Orbital Rings ---
                 const orbitRadii = [width * 0.2, width * 0.28, width * 0.35, width * 0.42];
                 orbitRadii.forEach((or, idx) => {
                     ctx.save();
@@ -2748,10 +3342,8 @@
                     ctx.stroke();
                     ctx.restore();
                 });
-
-                // --- Stars ---
                 stars.forEach(s => {
-                    const alpha = Math.max(0.08, Math.min(0.9, s.baseAlpha + Math.sin(t * s.twinkleSpeed + s
+                    const alpha = Math.max(0.08, Math.min(0.9, s.baseAlpha + Math.sin(t2 * s.twinkleSpeed + s
                         .twinklePhase) * 0.4));
                     ctx.beginPath();
                     ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
@@ -2760,8 +3352,6 @@
                     ctx.fill();
                 });
                 ctx.globalAlpha = 1.0;
-
-                // --- Asteroid Belt ---
                 asteroids.forEach(a => {
                     a.angle += a.speed;
                     const ax = sunX + Math.cos(a.angle) * (width * a.rx);
@@ -2771,8 +3361,6 @@
                     ctx.fillStyle = a.color;
                     ctx.fill();
                 });
-
-                // --- Comets ---
                 for (let i = comets.length - 1; i >= 0; i--) {
                     const c = comets[i];
                     c.x += c.vx;
@@ -2794,23 +3382,19 @@
                     ctx.fillStyle = `rgba(255,255,255,${c.alpha})`;
                     ctx.fill();
                 }
-
-                // --- Update Node Positions ---
                 nodes.forEach(n => {
                     n.baseX = n.rx * width;
                     n.baseY = offsetY + n.ry * effectiveH;
-                    const driftX = Math.sin(t + n.phase) * 10;
-                    const driftY = Math.cos(t * 0.85 + n.phase) * 8;
+                    const driftX = Math.sin(t2 + n.phase) * 10;
+                    const driftY = Math.cos(t2 * 0.85 + n.phase) * 8;
                     let targetX = n.baseX + driftX;
                     let targetY = n.baseY + driftY;
                     const dx = mouseX - n.x;
                     const dy = mouseY - n.y;
                     const dist = Math.hypot(dx, dy);
-                    if (dist < 220) {
-                        const pull = (220 - dist) / 220;
+                    if (dist < 220) { const pull = (220 - dist) / 220;
                         targetX += dx * pull * 0.28;
-                        targetY += dy * pull * 0.28;
-                    }
+                        targetY += dy * pull * 0.28; }
                     n.x += (targetX - n.x) * 0.1;
                     n.y += (targetY - n.y) * 0.1;
                     n.rotationAngle += 0.004;
@@ -2818,24 +3402,15 @@
                     n.flareAngle += 0.01;
                     n.sunspotPhase += 0.003;
                 });
-
-                // --- Hover Detection ---
                 hoverNode = null;
                 let minDist = 9999;
                 nodes.forEach(n => {
                     const dist = Math.hypot(mouseX - n.x, mouseY - n.y);
-                    if (dist < n.currentRadius + 20 && dist < minDist) {
-                        minDist = dist;
-                        hoverNode = n;
-                    }
+                    if (dist < n.currentRadius + 20 && dist < minDist) { minDist = dist;
+                        hoverNode = n; }
                 });
-                if (hoverNode || pinnedNode) {
-                    document.body.classList.add('cursor-hover-planet');
-                } else {
-                    document.body.classList.remove('cursor-hover-planet');
-                }
-
-                // --- Constellation Laser Lines ---
+                if (hoverNode || pinnedNode) { document.body.classList.add('cursor-hover-planet'); } else { document
+                        .body.classList.remove('cursor-hover-planet'); }
                 for (let i = 0; i < nodes.length; i++) {
                     for (let j = i + 1; j < nodes.length; j++) {
                         const n1 = nodes[i],
@@ -2851,8 +3426,6 @@
                         }
                     }
                 }
-
-                // --- Cursor Laser Beams ---
                 if (mouseX > 0 && mouseY > 0) {
                     nodes.forEach(n => {
                         const d = Math.hypot(mouseX - n.x, mouseY - n.y);
@@ -2868,26 +3441,20 @@
                         }
                     });
                 }
-
-                // --- DRAW PLANETS ---
                 nodes.forEach(n => {
                     const isHovered = (n === hoverNode || n === pinnedNode);
                     n.hoverProgress += ((isHovered ? 1 : 0) - n.hoverProgress) * 0.16;
                     const targetRadius = n.baseR + n.hoverProgress * 20;
                     n.currentRadius += (targetRadius - n.currentRadius) * 0.18;
                     const r = n.currentRadius;
-
-                    // Draw rings (behind planet)
                     if (n.hasRing) drawRings(n, r);
-
-                    // Draw moon
                     if (n.hasMoon) {
                         const mx = n.x + Math.cos(n.moonAngle) * (r + n.moonDist);
                         const my = n.y + Math.sin(n.moonAngle) * (r * 0.4 + n.moonDist * 0.4);
                         ctx.beginPath();
                         ctx.arc(mx, my, n.moonR, 0, Math.PI * 2);
-                        const moonGrad = ctx.createRadialGradient(mx - n.moonR * 0.3, my - n.moonR * 0.3, n.moonR *
-                            0.05, mx, my, n.moonR);
+                        const moonGrad = ctx.createRadialGradient(mx - n.moonR * 0.3, my - n.moonR * 0.3, n.moonR * 0.05,
+                            mx, my, n.moonR);
                         moonGrad.addColorStop(0, '#ffffff');
                         moonGrad.addColorStop(0.5, '#c8cdd4');
                         moonGrad.addColorStop(1, '#3a3f48');
@@ -2897,18 +3464,12 @@
                         ctx.lineWidth = 0.8;
                         ctx.stroke();
                     }
-
-                    // Draw photorealistic planet
-                    drawRealisticPlanet(n, r, isHovered, t);
-
-                    // Node ID label on planet
+                    drawRealisticPlanet(n, r, isHovered, t2);
                     ctx.font = `bold ${isHovered ? '14px' : '12px'} "Space Grotesk", sans-serif`;
                     ctx.fillStyle = '#ffffff';
                     ctx.textAlign = 'center';
                     ctx.textBaseline = 'middle';
                     ctx.fillText(n.id, n.x, n.y);
-
-                    // Holographic badge below planet
                     const labelY = n.y + r + 12;
                     const labelText = `${n.icon} ${n.name} • ${n.title}`;
                     ctx.font = `600 ${isHovered ? '12px' : '10px'} "Space Grotesk", sans-serif`;
@@ -2918,11 +3479,8 @@
                     ctx.lineWidth = 1;
                     ctx.beginPath();
                     const badgeH = 20;
-                    if (ctx.roundRect) {
-                        ctx.roundRect(n.x - labelW / 2, labelY, labelW, badgeH, 10);
-                    } else {
-                        ctx.rect(n.x - labelW / 2, labelY, labelW, badgeH);
-                    }
+                    if (ctx.roundRect) { ctx.roundRect(n.x - labelW / 2, labelY, labelW, badgeH, 10); } else { ctx.rect(n
+                            .x - labelW / 2, labelY, labelW, badgeH); }
                     ctx.fill();
                     ctx.stroke();
                     ctx.fillStyle = isHovered ? '#ffffff' : 'rgba(224,231,255,0.95)';
@@ -2930,8 +3488,6 @@
                     ctx.textBaseline = 'middle';
                     ctx.fillText(labelText, n.x, labelY + badgeH / 2);
                 });
-
-                // --- HUD Panel ---
                 const displayNode = pinnedNode || hoverNode;
                 if (displayNode) {
                     document.getElementById('hud-id-text').textContent =
@@ -2946,18 +3502,13 @@
                     const hudH = hud.offsetHeight || 200;
                     const cardX = Math.min(Math.max(displayNode.x - hudW / 2, 15), width - hudW - 15);
                     let cardY;
-                    if (displayNode.y > height * 0.55) {
-                        cardY = Math.max(10, displayNode.y - hudH - displayNode.currentRadius - 20);
-                    } else {
-                        cardY = Math.min(height - hudH - 10, displayNode.y + displayNode.currentRadius + 38);
-                    }
+                    if (displayNode.y > height * 0.55) { cardY = Math.max(10, displayNode.y - hudH - displayNode
+                            .currentRadius - 20); } else { cardY = Math.min(height - hudH - 10, displayNode.y +
+                            displayNode.currentRadius + 38); }
                     hud.style.left = `${cardX}px`;
                     hud.style.top = `${cardY}px`;
                     hud.classList.add('active');
-                } else {
-                    hud.classList.remove('active');
-                }
-
+                } else { hud.classList.remove('active'); }
                 requestAnimationFrame(loop);
             }
             loop();
@@ -2985,7 +3536,6 @@
         <div class="ring-tick tick-bottom"></div>
         <div class="ring-tick tick-left"></div>
         <div class="ring-tick tick-right"></div>
-        <!-- Sci-Fi Target Lock Corners -->
         <div class="lock-corner corner-tl"></div>
         <div class="lock-corner corner-tr"></div>
         <div class="lock-corner corner-bl"></div>
@@ -3002,32 +3552,30 @@
             const ring = document.getElementById('space-cursor-ring');
             const canvas = document.getElementById('space-cursor-canvas');
             if (!shuttle || !ring || !canvas) return;
-
             const ctx = canvas.getContext('2d');
-            let mouseX = -100, mouseY = -100;
-            let lastMouseX = -100, lastMouseY = -100;
-            let ringX = -100, ringY = -100;
+            let mouseX = -100,
+                mouseY = -100;
+            let lastMouseX = -100,
+                lastMouseY = -100;
+            let ringX = -100,
+                ringY = -100;
             let currentAngle = 0;
             let particles = [];
-            const fireColors = ['#fbbf24', '#f59e0b', '#d97706', '#ffaa00', '#ff5500', '#ffe600', '#ffffff', '#38bdf8'];
+            const fireColors = ['#fbbf24', '#f59e0b', '#d97706', '#ffaa00', '#ff5500', '#ffe600', '#ffffff',
+            '#38bdf8'];
 
-            function resizeCanvas() {
-                canvas.width = window.innerWidth;
-                canvas.height = window.innerHeight;
-            }
+            function resizeCanvas() { canvas.width = window.innerWidth;
+                canvas.height = window.innerHeight; }
             window.addEventListener('resize', resizeCanvas);
             resizeCanvas();
-
             window.addEventListener('mousemove', (e) => {
                 mouseX = e.clientX;
                 mouseY = e.clientY;
                 shuttle.style.left = `${mouseX}px`;
                 shuttle.style.top = `${mouseY}px`;
-
                 const dx = mouseX - lastMouseX;
                 const dy = mouseY - lastMouseY;
                 const dist = Math.hypot(dx, dy);
-
                 if (dist > 1.5) {
                     const targetAngle = Math.atan2(dy, dx) * (180 / Math.PI) + 90;
                     let diff = (targetAngle - currentAngle) % 360;
@@ -3037,15 +3585,12 @@
                 }
                 lastMouseX = mouseX;
                 lastMouseY = mouseY;
-
-                // Spawn plasma thruster flames & golden fire sparks on move
                 const count = Math.min(Math.floor(dist * 0.35) + 1, 4);
                 for (let k = 0; k < count; k++) {
                     const rad = (currentAngle - 90) * (Math.PI / 180);
                     const exhaustX = mouseX - Math.cos(rad) * 12 + (Math.random() - 0.5) * 6;
                     const exhaustY = mouseY - Math.sin(rad) * 12 + (Math.random() - 0.5) * 6;
                     const randType = Math.random();
-
                     particles.push({
                         x: exhaustX,
                         y: exhaustY,
@@ -3060,26 +3605,14 @@
                     });
                 }
             });
-
-            window.addEventListener('mousedown', () => {
-                document.body.classList.add('cursor-active');
-            });
-            window.addEventListener('mouseup', () => {
-                document.body.classList.remove('cursor-active');
-            });
-
-            const interactiveSelector = 'a, button, input, textarea, select, .interactive-node, .nav-links a, .filter-btn, .mode-btn, .project-card, .btn-primary, .social-icon, .hud-close-btn, .hud-cta-btn';
-
-            document.addEventListener('mouseover', (e) => {
-                if (e.target.closest(interactiveSelector)) {
-                    document.body.classList.add('cursor-hover');
-                }
-            });
-            document.addEventListener('mouseout', (e) => {
-                if (e.target.closest(interactiveSelector)) {
-                    document.body.classList.remove('cursor-hover');
-                }
-            });
+            window.addEventListener('mousedown', () => { document.body.classList.add('cursor-active'); });
+            window.addEventListener('mouseup', () => { document.body.classList.remove('cursor-active'); });
+            const interactiveSelector =
+                'a, button, input, textarea, select, .interactive-node, .nav-links a, .filter-btn, .mode-btn, .project-card, .btn-primary, .social-icon, .hud-close-btn, .hud-cta-btn';
+            document.addEventListener('mouseover', (e) => { if (e.target.closest(interactiveSelector)) document.body
+                    .classList.add('cursor-hover'); });
+            document.addEventListener('mouseout', (e) => { if (e.target.closest(interactiveSelector)) document.body
+                    .classList.remove('cursor-hover'); });
 
             function drawStarSpark(x, y, r, color, alpha) {
                 ctx.save();
@@ -3115,29 +3648,19 @@
 
             function render() {
                 shuttle.style.transform = `translate(-50%, -50%) rotate(${currentAngle}deg)`;
-
                 ringX += (mouseX - ringX) * 0.18;
                 ringY += (mouseY - ringY) * 0.18;
                 ring.style.left = `${ringX}px`;
                 ring.style.top = `${ringY}px`;
-
                 ctx.clearRect(0, 0, canvas.width, canvas.height);
                 for (let i = particles.length - 1; i >= 0; i--) {
                     const p = particles[i];
                     p.x += p.vx;
                     p.y += p.vy;
                     p.alpha -= p.decay;
-
-                    if (p.alpha <= 0) {
-                        particles.splice(i, 1);
-                        continue;
-                    }
-
-                    if (p.isStar) {
-                        drawStarSpark(p.x, p.y, p.size, p.color, p.alpha);
-                    } else if (p.isFireSpark) {
-                        drawFireSpark(p.x, p.y, p.size, p.color, p.alpha);
-                    } else {
+                    if (p.alpha <= 0) { particles.splice(i, 1); continue; }
+                    if (p.isStar) { drawStarSpark(p.x, p.y, p.size, p.color, p.alpha); } else if (p
+                        .isFireSpark) { drawFireSpark(p.x, p.y, p.size, p.color, p.alpha); } else {
                         ctx.save();
                         ctx.globalAlpha = p.alpha;
                         ctx.fillStyle = p.color;
@@ -3149,7 +3672,6 @@
                         ctx.restore();
                     }
                 }
-
                 requestAnimationFrame(render);
             }
             render();
