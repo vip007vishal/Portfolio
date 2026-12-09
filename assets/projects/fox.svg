@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000" role="img" aria-label="FOX Style Studio: three garment reels for top, bottom and footwear">
+<defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f3eee4"/><stop offset="1" stop-color="#e6dcc8"/></linearGradient>
+<linearGradient id="fade" x1="0" x2="1"><stop offset="0" stop-color="#f3eee4"/><stop offset=".18" stop-color="#f3eee4" stop-opacity="0"/><stop offset=".82" stop-color="#e6dcc8" stop-opacity="0"/><stop offset="1" stop-color="#e6dcc8"/></linearGradient></defs>
+<rect width="1600" height="1000" fill="url(#bg)"/>
+<g font-family="Georgia,serif" fill="#1f1d1a"><text x="80" y="110" font-size="44" font-style="italic">Fox Style Studio</text><text x="80" y="150" font-size="17" font-family="monospace" letter-spacing="4" fill="#8a7a58">TOP · BOTTOM · FOOTWEAR</text></g>
+<g stroke="#1f1d1a" stroke-width="1.5" fill="none" opacity=".25"><line x1="80" y1="190" x2="1520" y2="190"/></g>
+<!-- reel 1: tops -->
+<g transform="translate(0,230)"><g fill="#1f1d1a"><path d="M300 60 l60-30 q40 28 80 0 l60 30 -30 60 -34-14 v160 h-132 v-160 l-34 14z"/></g>
+<g fill="#c9a96e"><path d="M640 60 l60-30 q40 28 80 0 l60 30 -30 60 -34-14 v160 h-132 v-160 l-34 14z"/></g>
+<g fill="#7d8571"><path d="M980 60 l60-30 q40 28 80 0 l60 30 -30 60 -34-14 v160 h-132 v-160 l-34 14z"/></g>
+<g fill="#b9ad98"><path d="M-40 60 l60-30 q40 28 80 0 l60 30 -30 60 -34-14 v160 h-132 v-160 l-34 14z"/></g></g>
+<!-- reel 2: bottoms -->
+<g transform="translate(120,520)"><g fill="#2c2a26"><path d="M300 0 h140 l16 230 h-62 l-24-150 -24 150 h-62z"/></g>
+<g fill="#8a7a58"><path d="M640 0 h140 l16 230 h-62 l-24-150 -24 150 h-62z"/></g>
+<g fill="#4a5568"><path d="M980 0 h140 l16 230 h-62 l-24-150 -24 150 h-62z"/></g>
+<g fill="#d9cdb4"><path d="M-40 0 h140 l16 230 h-62 l-24-150 -24 150 h-62z"/></g></g>
+<!-- reel 3: footwear -->
+<g transform="translate(0,780)"><g fill="#1f1d1a"><path d="M330 40 q60 10 90 40 l70 10 q20 30 -10 40 h-160 q-30 -10 -10 -50z"/></g>
+<g fill="#c9a96e"><path d="M670 40 q60 10 90 40 l70 10 q20 30 -10 40 h-160 q-30 -10 -10 -50z"/></g>
+<g fill="#7d8571"><path d="M1010 40 q60 10 90 40 l70 10 q20 30 -10 40 h-160 q-30 -10 -10 -50z"/></g>
+<g fill="#e8e0cc" stroke="#1f1d1a" stroke-width="2"><path d="M-10 40 q60 10 90 40 l70 10 q20 30 -10 40 h-160 q-30 -10 -10 -50z"/></g></g>
+<rect width="1600" height="1000" fill="url(#fade)"/>
+<g fill="none" stroke="#1f1d1a" stroke-width="2.5"><rect x="560" y="205" width="480" height="780" rx="4"/></g>
+<g font-family="monospace" font-size="16" letter-spacing="3" fill="#1f1d1a"><text x="1180" y="230">ADD THE LOOK</text><text x="1180" y="262" fill="#8a7a58">SAVE THE LOOK</text><text x="1180" y="294" fill="#8a7a58">SHUFFLE ↻</text></g>
+</svg>

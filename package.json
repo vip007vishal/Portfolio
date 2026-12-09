@@ -1,0 +1,14 @@
+{
+  "name": "vishal-portfolio",
+  "private": true,
+  "version": "2.0.0",
+  "description": "Vishal V P — portfolio. Framework-free static site; the only build step is a bundle + minify.",
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "start": "npx --yes http-server . -p 4173 -c-1"
+  },
+  "devDependencies": {
+    "esbuild": "^0.25.12"
+  }
+}

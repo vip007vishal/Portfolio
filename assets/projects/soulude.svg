@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000" role="img" aria-label="A sound source orbiting a listener, the idea behind 8D audio">
+<defs><radialGradient id="g" cx=".5" cy=".5" r=".7"><stop offset="0" stop-color="#241446"/><stop offset="1" stop-color="#0a0714"/></radialGradient>
+<radialGradient id="o" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#f3e8ff"/><stop offset="1" stop-color="#b085ff"/></radialGradient></defs>
+<rect width="1600" height="1000" fill="url(#g)"/>
+<g transform="translate(800 500)" fill="none" stroke="#b085ff">
+<ellipse rx="620" ry="300" stroke-opacity=".12"/><ellipse rx="500" ry="240" stroke-opacity=".2"/><ellipse rx="380" ry="180" stroke-opacity=".32"/><ellipse rx="260" ry="120" stroke-opacity=".5"/>
+<ellipse rx="500" ry="240" stroke-opacity=".9" stroke-width="3" stroke-dasharray="2 18" stroke-linecap="round"/>
+<g stroke="#f3e8ff" stroke-width="10" stroke-linecap="round"><path d="M-70 0 q0-90 70-90 t70 90"/><rect x="-92" y="-6" width="34" height="62" rx="14" fill="#241446"/><rect x="58" y="-6" width="34" height="62" rx="14" fill="#241446"/></g>
+<circle cx="360" cy="-166" r="34" fill="url(#o)" stroke="none"/><circle cx="360" cy="-166" r="64" stroke-opacity=".35"/><circle cx="360" cy="-166" r="98" stroke-opacity=".15"/>
+<circle cx="-420" cy="130" r="14" fill="#b085ff" stroke="none" fill-opacity=".6"/><circle cx="-210" cy="196" r="9" fill="#b085ff" stroke="none" fill-opacity=".4"/>
+</g>
+<g font-family="monospace" font-size="18" letter-spacing="6" fill="#b085ff" fill-opacity=".8"><text x="90" y="110">8D · SPATIAL · AUDIO</text><text x="90" y="910" fill-opacity=".5">KOTLIN · ANDROID</text></g>
+</svg>
