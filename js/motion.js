@@ -64,26 +64,4 @@ export function initMotion() {
     } });
     gsap.to(im, { yPercent: -5, ease: 'none', scrollTrigger: { trigger: fig, start: 'top bottom', end: 'bottom top', scrub: true } });
   }
-
-  /* manifesto: words light up with scroll */
-  const mt = $('#manifesto-text');
-  if (mt) {
-    const words = mt.textContent.trim().split(/\s+/);
-    /* phrases that carry the argument are set apart: Instrument Serif italic, and they light up in lavender */
-    const KEYS = ['database, the interface and the lighting', 'how it moves, sounds and feels', 'watch them connect.'];
-    const key = new Set(), flat = words.join(' ');
-    KEYS.forEach((k) => { const at = flat.indexOf(k); if (at < 0) return; const first = flat.slice(0, at).split(' ').length - 1; k.split(' ').forEach((_, j) => key.add(first + j)); });
-    mt.innerHTML = words.map((w, i) => `<span class="w${key.has(i) ? ' k' : ''}">${w}</span>`).join(' ');
-    const ws = $$('.w', mt);
-    let lastN = -1;
-    ScrollTrigger.create({
-      trigger: mt, start: 'top 78%', end: 'bottom 45%', scrub: true,
-      onUpdate: (s) => {
-        const n = Math.round(s.progress * ws.length); if (n === lastN) return; lastN = n;
-        ws.forEach((w, i) => { w.classList.toggle('is-on', i < n); w.classList.toggle('is-cur', i === n - 1 && n < ws.length); });
-      }
-    });
-    /* once read, the paragraph recedes so the next chapter takes over */
-    gsap.to(mt, { opacity: 0.55, ease: 'none', scrollTrigger: { trigger: mt, start: 'bottom 40%', end: 'bottom 5%', scrub: true } });
-  }
 }

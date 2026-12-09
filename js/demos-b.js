@@ -37,7 +37,7 @@ export function motion(host) {
   }
   const play = (from) => { tw && tw.kill(); if (from != null) S.t = from; if (S.t >= 1) S.t = 0; root.querySelector('#mo-play').textContent = 'Pause'; tw = gsap.to(S, { t: 1, duration: DUR * (1 - S.t), ease: 'none', onUpdate: render, onComplete: () => (root.querySelector('#mo-play').textContent = 'Play') }); };
   const pause = () => { tw && tw.kill(); tw = null; root.querySelector('#mo-play').textContent = 'Play'; };
-  root.querySelector('#mo-play').addEventListener('click', () => (tw && tw.isActive() ? pause() : play()));
+  root.querySelector('#mo-play').addEventListener('click', () => (tw && !tw.paused() ? pause() : play()));   // a tween paused by scrolling away still counts as stopped
   root.querySelector('#mo-re').addEventListener('click', () => play(0));
   bindSeg(root, 'ez', (v) => { easeName = v; ease = gsap.parseEase(v); en.textContent = v; drawCurve(); render(); });
   drag(tl, (x) => { S.t = clamp(x, 0, 1); render(); }, pause);
@@ -120,7 +120,8 @@ export function video(host) {
     const d = e.key === 'ArrowRight' ? 0.5 : e.key === 'ArrowLeft' ? -0.5 : 0; if (d) { e.preventDefault(); pause(); T = clamp(T + d, 0, DUR - 0.01); frame(); }
   });
   draw(); frame();
-  return { start() {}, stop() { pause(); }, destroy() { pause(); root.remove(); } };
+  let resume = false;   // if it was playing when it left the screen, it carries on when it returns
+  return { start() { if (resume) { resume = false; play(); } }, stop() { resume = playing; pause(); }, destroy() { resume = false; pause(); root.remove(); } };
 }
 
 /* 09 · PHOTO EDITING: live grading with a before/after divider */

@@ -1,7 +1,7 @@
 import { $, $$, env } from './util.js';
 import { scrollTo, lockScroll, unlockScroll } from './scroll.js';
 
-const SECTIONS = [['top', 'Intro'], ['work', 'Work'], ['archive', 'Archive'], ['tech', 'Ecosystem'], ['craft', 'Craft'], ['about', 'About'], ['process', 'Process'], ['lab', 'Lab'], ['contact', 'Contact']];
+const SECTIONS = [['top', 'Intro'], ['cosmos', 'Approach'], ['work', 'Work'], ['archive', 'Archive'], ['tech', 'Ecosystem'], ['craft', 'Craft'], ['about', 'About'], ['process', 'Process'], ['lab', 'Lab'], ['contact', 'Contact']];
 
 export function initUI() {
   const { gsap } = window;
@@ -15,7 +15,7 @@ export function initUI() {
     if (!t) return;
     e.preventDefault();
     closeMenu();
-    scrollTo(id === 'top' ? 0 : t, { offset: id === 'work' || id === 'top' ? 0 : -8 });
+    scrollTo(id === 'top' ? 0 : t, { offset: id === 'work' || id === 'top' ? 0 : id === 'cosmos' ? Math.max(innerHeight, 560) : -8 }); // the star field sits under the hero's last screen
     history.replaceState(null, '', id === 'top' ? location.pathname : '#' + id);
   });
   $('#to-top').addEventListener('click', () => scrollTo(0));
@@ -58,7 +58,6 @@ export function initUI() {
     });
   }, { rootMargin: '-45% 0px -50% 0px' });
   secs.forEach((s) => s && io.observe(s));
-  const manifesto = $('#manifesto'); if (manifesto) io.observe(manifesto);
 
   /* ---- cursor ---- */
   if (env.fine && !env.reduced) {

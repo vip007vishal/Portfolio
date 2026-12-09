@@ -203,3 +203,10 @@
 .seg { flex-wrap: wrap; max-width: 100%; }
 .d__tools--grid { grid-template-columns: repeat(auto-fit, minmax(min(10.5rem, 100%), 1fr)); }
 .seg button { flex: 1 1 auto; }
+
+/* active discipline: a drawn indicator, and a faint violet light under the stage that is now the focus */
+.craft__btn { position: relative; }
+.craft__btn::before { content: ''; position: absolute; left: 0; top: 50%; width: 0; height: 1px; background: var(--lav); transition: width .5s var(--ease-out); }
+.craft__btn[aria-current="true"]::before { width: .7rem; }
+.cs__demo { box-shadow: 0 2.6rem 5rem -2.8rem rgba(124, 77, 255, .4); }
+.d-fallback .btn { margin-top: .4rem; }

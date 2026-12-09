@@ -11,6 +11,7 @@ import { initTech } from './tech.js';
 import { initCraft, initProcess } from './craft.js';
 import { initLab } from './lab.js';
 import { initContact } from './contact.js';
+import { initCosmos } from './cosmos.js';
 import { heroStatic, initHero } from './hero.js';
 
 const { ScrollTrigger } = window;
@@ -60,7 +61,7 @@ if (wantPortrait) {
 }
 
 /* 3 · the rest of the page initialises in idle time, one module per task, after first paint */
-const tasks = [initWork, initArchive, initTech, initCraft, initProcess, initLab, initContact];
+const tasks = [initCosmos, initWork, initArchive, initTech, initCraft, initProcess, initLab, initContact];
 function runTasks() {
   const next = tasks.shift();
   if (!next) { ScrollTrigger.sort(); ScrollTrigger.refresh(); restoreHash(); return; }

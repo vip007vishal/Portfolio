@@ -42,7 +42,7 @@ export function fullstack(host) {
       .add(() => { res.textContent = `201 Created\n{ "id": ${rid}, "hall": "A2",\n  "seats": 60, "status": "allocated" }`; setNode(0, 'interface shows the result'); });
   }
   btn.addEventListener('click', run);
-  const onResize = () => place(tl ? 0 : 0);
+  const onResize = () => { if (!tl) place(0); };   // never yank the packet back to the start while a request is in flight
   addEventListener('resize', onResize);
   return { start() { tl && tl.play(); }, stop() { tl && tl.pause(); }, destroy() { dead = true; tl && tl.kill(); removeEventListener('resize', onResize); root.remove(); } };
 }

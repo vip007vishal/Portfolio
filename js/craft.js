@@ -15,7 +15,19 @@ const NOTE = {
   video: 'An image-based edit: no video footage is used. Trim, scrub and toggle tracks.',
   photo: 'Live grading on a project screenshot, with a before / after divider.'
 };
-const DEPTH = new Set(['threed', 'cgi']); // these two enter with a camera-like move, the rest with a wipe
+/* Every discipline arrives in a way that belongs to it, not one shared wipe. */
+const sel = (h, q) => [...h.querySelectorAll(q)];
+const ENTER = {
+  fullstack: (h, g) => g.fromTo(h, { opacity: 0, clipPath: 'inset(0 100% 0 0)' }, { opacity: 1, clipPath: 'inset(0 0% 0 0)', duration: 0.75, ease: 'power3.inOut', clearProps: 'clipPath,transform' }),                                // the data path resolves left to right
+  frontend: (h, g) => { g.fromTo(h, { opacity: 0, scaleX: 0.9, transformOrigin: '50% 0' }, { opacity: 1, scaleX: 1, duration: 0.6, ease: 'expo.out', clearProps: 'transform' }); g.from(sel(h, '.fe__nav, .fe__hero, .fe__fig, .fe__cards article'), { y: 22, opacity: 0, stagger: 0.07, duration: 0.55, delay: 0.12, ease: 'power3.out' }); }, // the page lays itself out
+  threed: (h, g) => g.fromTo(h, { opacity: 0, scale: 0.93, rotationX: 9, transformPerspective: 900, y: 0 }, { opacity: 1, scale: 1, rotationX: 0, duration: 0.7, ease: 'expo.out', clearProps: 'transform' }),                       // a camera move
+  uiux: (h, g) => { g.fromTo(h, { opacity: 0, xPercent: 6 }, { opacity: 1, xPercent: 0, duration: 0.55, ease: 'power3.out', clearProps: 'transform' }); g.from(sel(h, '.ux__steps li'), { opacity: 0, y: 8, stagger: 0.06, duration: 0.4, delay: 0.1 }); }, // one screen into the next
+  visual: (h, g) => g.fromTo(h, { opacity: 0, clipPath: 'polygon(0 0, 0 0, -25% 100%, 0 100%)', scale: 1.03 }, { opacity: 1, clipPath: 'polygon(0 0, 125% 0, 100% 100%, 0 100%)', scale: 1, duration: 0.8, ease: 'power3.inOut', clearProps: 'clipPath,transform' }), // a slanted, grid-aligned wipe
+  cgi: (h, g) => g.fromTo(h, { opacity: 0, clipPath: 'circle(0% at 50% 45%)', filter: 'brightness(1.8) saturate(1.6)' }, { opacity: 1, clipPath: 'circle(78% at 50% 45%)', filter: 'brightness(1) saturate(1)', duration: 0.85, ease: 'power2.out', clearProps: 'clipPath,filter' }), // an iris, like a lens opening
+  motion: (h, g) => { g.fromTo(h, { opacity: 0, clipPath: 'inset(100% 0 0 0)' }, { opacity: 1, clipPath: 'inset(0% 0 0 0)', duration: 0.7, ease: 'power3.out', clearProps: 'clipPath' }); g.from(sel(h, '.mo__kf b'), { scale: 0, stagger: 0.12, duration: 0.5, delay: 0.35, ease: 'back.out(2.5)' }); }, // keyframes pop in on the timeline
+  video: (h, g) => { g.fromTo(h, { opacity: 0, clipPath: 'inset(0 50% 0 50%)' }, { opacity: 1, clipPath: 'inset(0 0% 0 0%)', duration: 0.7, ease: 'expo.out', clearProps: 'clipPath' }); g.from(sel(h, '.vd__row'), { xPercent: -6, opacity: 0, stagger: 0.08, duration: 0.5, delay: 0.2, ease: 'power3.out' }); }, // the cut opens from the playhead
+  photo: (h, g) => g.fromTo(h, { opacity: 0, clipPath: 'inset(0 0 0 100%)' }, { opacity: 1, clipPath: 'inset(0 0 0 0%)', duration: 0.75, ease: 'power3.inOut', clearProps: 'clipPath' })                                                    // a mask slides through the picture
+};
 const fallbackSvg = '<svg viewBox="0 0 400 300" fill="none" stroke="#d6ccff" stroke-width="1.4" role="img" aria-label="Wireframe sculpture (3D unavailable on this device)"><polygon points="200,50 286,100 286,200 200,250 114,200 114,100"/><path d="M200 150V250M200 150L114 100M200 150L286 100"/></svg>';
 
 export function initCraft() {
@@ -28,7 +40,7 @@ export function initCraft() {
     <div class="cs__proof" id="cs-proof"></div>`;
   stage.removeAttribute('aria-live');
   const host = $('#craft-demo'), btns = $$('.craft__btn', list);
-  let demo = null, token = 0, visible = false, current = null, started = false;
+  let demo = null, token = 0, visible = false, current = null, started = false, build = Promise.resolve();
 
   const setCopy = (d) => {
     $('#cs-idx').textContent = `${d.n} / 09 · ${d.title}`;
@@ -41,7 +53,7 @@ export function initCraft() {
     if (narrow && li) li.appendChild(stage); else if (stage.parentElement !== $('.craft__grid')) $('.craft__grid').appendChild(stage);
   };
   async function show(id, first = false) {
-    if (id === current && demo) return;
+    if (id === current && demo && !first) return;
     const my = ++token, d = DISCIPLINES.find((x) => x.id === id);
     current = id;
     btns.forEach((b) => b.setAttribute('aria-current', String(b.dataset.d === id)));
@@ -50,20 +62,29 @@ export function initCraft() {
     host.setAttribute('aria-busy', 'true');
     if (animate) await gsap.to(host, { opacity: 0, y: 14, duration: 0.2, ease: 'power2.in' });
     if (my !== token) return;
-    if (demo) { demo.destroy(); demo = null; }
-    host.innerHTML = '';
-    let next = null;
-    try { next = await (await LOAD[id]())[id](host); }
-    catch (err) {
-      console.info('Demonstration unavailable (' + err.message + ')');
-      host.innerHTML = `<div class="d d-fallback">${fallbackSvg}<p class="mono">This demonstration needs WebGL, which is not available here.</p></div>`;
+    /* Builds run one at a time. Two overlapping builds would both claim the shared 3D canvas, and a stale one tearing
+       down could remove it from the demonstration that is actually on screen. */
+    let next = null, failure = null;
+    build = build.then(async () => {
+      if (my !== token) return;                      // superseded while waiting: never even start
+      if (demo) { demo.destroy(); demo = null; }
+      host.innerHTML = '';
+      try { next = await (await LOAD[id]())[id](host); }
+      catch (err) { failure = err; console.info('Demonstration unavailable (' + (err && err.message) + ')'); }
+      if (my !== token && next) { next.destroy(); next = null; }
+    });
+    await build;
+    if (my !== token) return;
+    if (failure) {
+      const gl = failure.code === 'WEBGL';
+      host.innerHTML = `<div class="d d-fallback">${gl ? fallbackSvg : ''}<p class="mono">${gl ? 'This demonstration needs WebGL, which is not available on this device.' : 'This demonstration could not be loaded.'}</p>${gl ? '' : '<button class="btn btn--line" type="button" data-retry>Try again</button>'}</div>`;
+      const rb = host.querySelector('[data-retry]'); if (rb) rb.onclick = () => { current = null; show(id); };
+      host.setAttribute('aria-busy', 'false'); gsap.set(host, { opacity: 1, y: 0 });
+      return;
     }
-    if (my !== token) { next && next.destroy(); return; }
     demo = next; host.setAttribute('aria-busy', 'false');
-    if (!env.reduced && !first) {
-      if (DEPTH.has(id)) gsap.fromTo(host, { opacity: 0, scale: 0.93, rotationX: 9, transformPerspective: 900, y: 0 }, { opacity: 1, scale: 1, rotationX: 0, duration: 0.7, ease: 'expo.out', clearProps: 'transform' });
-      else gsap.fromTo(host, { opacity: 0, y: 14, clipPath: 'inset(0 0 100% 0)' }, { opacity: 1, y: 0, clipPath: 'inset(0 0 0% 0)', duration: 0.6, ease: 'power3.out', clearProps: 'clipPath,transform' });
-    } else gsap.set(host, { opacity: 1, y: 0 });
+    if (!env.reduced && !first) ENTER[id](host, gsap);
+    else gsap.set(host, { opacity: 1, y: 0 });
     if (demo && visible && !document.hidden) demo.start();
   }
   list.addEventListener('click', (e) => { const b = e.target.closest('.craft__btn'); if (b) show(b.dataset.d); });

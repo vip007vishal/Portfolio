@@ -20,16 +20,6 @@
 @media (max-width: 760px) { .hero__scroll { display: none; } .hero__title { font-size: clamp(2.5rem, 12.5vw, 4.4rem); } }
 
 /* =================== MANIFESTO =================== */
-.manifesto { padding-top: clamp(5rem, 12vw, 12rem); }
-.manifesto__text { margin: 2.2rem 0 4rem; font-size: clamp(1.7rem, 4.1vw, 4.3rem); line-height: 1.08; letter-spacing: -.035em; font-weight: 500; max-width: 24ch; max-width: 30em; }
-.manifesto__text .w { color: rgba(236, 232, 223, .42); transition: color .2s; }
-.manifesto__text .w.is-on { color: var(--tx); }
-.manifesto__text .w.k { font-family: var(--f-serif); font-style: italic; font-weight: 400; letter-spacing: -.01em; font-size: 1.08em; }
-.manifesto__text .w.k.is-on { color: var(--lav); }
-.manifesto__text .w.is-cur { color: #fff; text-shadow: 0 0 .6em rgba(154, 120, 255, .85); }
-.manifesto__facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); gap: 1.5rem 3rem; border-top: 1px solid var(--ink-line); padding-top: 2rem; margin: 0; }
-.manifesto__facts dt { color: var(--tx-faint); margin-bottom: .4rem; }
-.manifesto__facts dd { margin: 0; color: var(--tx); font-size: 1.02rem; line-height: 1.35; }
 
 /* =================== SELECTED WORK =================== */
 .work { position: relative; background: var(--ink-1); }
@@ -369,3 +359,15 @@ html.is-intro:not(.is-open) .hero__lede { opacity: 0; }
 .process__scene svg { width: 100%; height: auto; max-height: 22rem; display: block; overflow: visible; }
 .process__scene svg g { transition: opacity .3s; }
 .process__stage { position: absolute; right: 0; top: .6rem; color: var(--violet-ink); font-size: .7rem; letter-spacing: .16em; text-transform: uppercase; }
+
+/* Selected work: the progress bar doubles as a set of direct-jump buttons; each project's first view has its own entrance */
+.work__ticks { position: absolute; inset: -1.15rem 0; margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(6, 1fr); }
+.work__ticks button { position: relative; display: block; width: 100%; height: 100%; cursor: pointer; }
+.work__ticks button::before { content: ''; position: absolute; left: 0; top: 50%; width: 1px; height: .7rem; margin-top: -.35rem; background: var(--lav); opacity: .5; }
+.work__ticks button span { position: absolute; left: .1rem; bottom: calc(100% - .2rem); max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .6rem; letter-spacing: .1em; text-transform: uppercase; color: var(--lav); opacity: 0; transform: translateY(.3rem); transition: opacity .25s, transform .25s; pointer-events: none; }
+.work__ticks button:hover span, .work__ticks button:focus-visible span, .work__ticks button[aria-current="true"] span { opacity: 1; transform: none; }
+.work__ticks button[aria-current="true"] span { color: var(--tx); }
+.work__ticks button:focus-visible { outline: 1px solid var(--lav); outline-offset: -2px; }
+.wp__img.mask-slats { -webkit-mask-image: repeating-linear-gradient(90deg, #000 0, #000 var(--w, 0px), transparent var(--w, 0px), transparent var(--cw, 100px)); mask-image: repeating-linear-gradient(90deg, #000 0, #000 var(--w, 0px), transparent var(--w, 0px), transparent var(--cw, 100px)); }
+.wp__img.is-broken { background: linear-gradient(135deg, var(--ink-2), var(--ink-3)); }
+@media (max-width: 899px) { .work__ticks button span { display: none; } }

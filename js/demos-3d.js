@@ -1,6 +1,6 @@
 import { h, seg, bindSeg, range, bindRange, clamp } from './demo-kit.js';
 import { getRenderer, releaseRenderer } from './gl3d.js';
-import { prismSwap } from './prism.js';
+import { prismSwap, prismCancel } from './prism.js';
 import { env as site } from './util.js';
 
 /* 03 · INTERACTIVE 3D: a procedural sculpture in a studio. Drag to orbit; switch material and lighting. */
@@ -65,7 +65,7 @@ export async function threed(host) {
   return {
     start, stop,
     destroy() {
-      stop(); ro.disconnect(); releaseRenderer();
+      stop(); ro.disconnect(); releaseRenderer(view);
       [knot.geometry, ring.geometry, gem.geometry, floor.geometry, floor.material, ...Object.values(mats)].forEach((o) => o.dispose());
       root.remove();
     }
@@ -132,6 +132,6 @@ export async function cgi(host) {
   renderAll(); paint('beauty');
   return {
     start() {}, stop() {},
-    destroy() { cancelAnimationFrame(pend); [vase.geometry, ball.geometry, ball.material, floor.geometry, floor.material, mat, mDepth, mWire, mMask, mAO].forEach((o) => o.dispose()); scene.overrideMaterial = null; releaseRenderer(); root.remove(); }
+    destroy() { cancelAnimationFrame(pend); prismCancel(out); [vase.geometry, ball.geometry, ball.material, floor.geometry, floor.material, mat, mDepth, mWire, mMask, mAO].forEach((o) => o.dispose()); scene.overrideMaterial = null; releaseRenderer(); root.remove(); }
   };
 }

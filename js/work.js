@@ -1,6 +1,6 @@
 import { esc, $, $$, img, byId, techById, statusDot, env, clamp } from './util.js';
 import { scrollTo } from './scroll.js';
-import { prismSwap } from './prism.js';
+import { prismSwap, prismCancel, imageBox } from './prism.js';
 
 const SELECTED = ['bmw', 'autosphere', 'pixtruct', 'curalor', 'sep', 'morrow'];
 const LAYOUTS = ['a', 'b', 'c', 'd', 'e', 'f'];
@@ -51,10 +51,11 @@ function panel(id, i) {
 }
 
 /* ---- canvas cell transition (Pixtruct blocks, Morrow shutter, AutoSphere index) ------------------------------ */
-function drawCover(ctx, src, w, h, clip) {
-  const iw = src.naturalWidth, ih = src.naturalHeight, s = Math.max(w / iw, h / ih), dw = iw * s, dh = ih * s;
+/* draws `src` exactly where the visible <img> is: inside its own (parallax-enlarged) box, cropped by its object-position */
+function drawCover(ctx, src, w, h, clip, box) {
+  const iw = src.naturalWidth, ih = src.naturalHeight, bw = box.bw * w, bh = box.bh * h, s = Math.max(bw / iw, bh / ih), dw = iw * s, dh = ih * s;
   ctx.save(); ctx.beginPath(); ctx.rect(clip[0], clip[1], clip[2], clip[3]); ctx.clip();
-  ctx.drawImage(src, 0, 0, dw, dh); // anchored top-left, like object-position in the layout
+  ctx.drawImage(src, box.bx * w + (bw - dw) * box.px, box.by * h + (bh - dh) * box.py, dw, dh);
   ctx.restore();
 }
 function cellsSwap(host, to, st) {
@@ -65,7 +66,7 @@ function cellsSwap(host, to, st) {
   cv.setAttribute('aria-hidden', 'true');
   const ctx = cv.getContext('2d'); ctx.scale(dpr, dpr);
   host.appendChild(cv);
-  const { cols, rows } = st, cw = r.width / cols, ch = r.height / rows, N = cols * rows;
+  const box = imageBox(host, to), { cols, rows } = st, cw = r.width / cols, ch = r.height / rows, N = cols * rows;
   const order = [...Array(N).keys()];
   if (st.order === 'rand') order.sort(() => Math.random() - 0.5);
   const rank = []; order.forEach((c, k) => (rank[c] = k / Math.max(1, N - 1)));
@@ -84,7 +85,7 @@ function cellsSwap(host, to, st) {
           const x = cx * cw, y = cy * ch;
           const sx = st.grow === 'both' ? e : 1, sy = st.grow === 'both' || st.grow === 'y' || st.grow === 'up' ? e : 1;
           const w = cw * sx + 0.5, h = ch * sy + 0.5;
-          drawCover(ctx, to, r.width, r.height, [x + (cw - w) / 2, st.grow === 'up' ? y + ch - h + 0.5 : y + (ch - h) / 2, w, h]);
+          drawCover(ctx, to, r.width, r.height, [x + (cw - w) / 2, st.grow === 'up' ? y + ch - h + 0.5 : y + (ch - h) / 2, w, h], box);
         }
       },
       onComplete: () => { res(); }
@@ -93,6 +94,8 @@ function cellsSwap(host, to, st) {
   });
 }
 
+const loaded = (im) => (im.complete && im.naturalWidth ? Promise.resolve(true) : new Promise((r) => { im.loading = 'eager'; im.addEventListener('load', () => r(true), { once: true }); im.addEventListener('error', () => r(false), { once: true }); if (im.complete) r(!!im.naturalWidth); }));
+
 async function swapView(p, btn) {
   const host = $('.wp__img', p), id = p.dataset.id, st = STYLE[id];
   if (!host || !st || host._busy) return;
@@ -100,12 +103,13 @@ async function swapView(p, btn) {
   const cur = +host.dataset.view, next = 1 - cur;
   const from = $(cur ? '.i2' : '.i1', host), to = $(next ? '.i2' : '.i1', host);
   try {
-    await Promise.all([from, to].map((im) => (im.complete && im.naturalWidth ? 0 : new Promise((r) => { im.loading = 'eager'; im.onload = im.onerror = r; }))));
+    const [okFrom, okTo] = await Promise.all([loaded(from), loaded(to)]);
+    if (!okTo) { btn && (btn.hidden = true); return; }           // the other view is missing: keep the one we have
     let done = false;
-    if (st.kind === 'prism') done = await prismSwap({ host, from, to, dur: st.dur, intensity: st.intensity, px: 0, py: 0, tilt: id === 'curalor' ? 0.1 : 0.3 });
+    if (st.kind === 'prism' && okFrom) done = await prismSwap({ host, from, to, dur: st.dur, intensity: st.intensity, tilt: id === 'curalor' ? 0.1 : 0.3 });
     if (st.kind === 'prism' && done) host.dataset.view = String(next);
     else if (st.kind === 'prism') { host.classList.add('fade'); host.dataset.view = String(next); }
-    else if (!env.reduced && st.kind === 'cells') { await cellsSwap(host, to, st); host.dataset.view = String(next); host._cv && host._cv.remove(); }
+    else if (!env.reduced && st.kind === 'cells') { try { await cellsSwap(host, to, st); host.dataset.view = String(next); } finally { host._cv && host._cv.remove(); host._cv = null; } }
     else { host.classList.add('fade'); host.dataset.view = String(next); } // reduced motion / no WebGL: a plain cross-fade
   } finally {
     host._busy = false; btn && btn.removeAttribute('aria-busy');
@@ -128,29 +132,63 @@ export function initWork() {
     cur.textContent = String(i + 1).padStart(2, '0');
     if (nameEl) nameEl.textContent = byId(SELECTED[i]).name;
     panels.forEach((p, k) => p.classList.toggle('is-active', k === i));
+    markTicks(i);
     pin.style.setProperty('--glow', byId(SELECTED[i]).accent);
     firstView(panels[i]);
+    prioritise(i);
   };
-  /* the first time a scene is reached, give its picture one deliberate "image moment" */
+  /* The first time a scene is reached on screen it gets one deliberate "image moment", built from that project's own idea.
+     (It waits for the section to be visible: playing it while the section is still off-screen would waste it.) */
   const seenFirst = new Set();
+  let entered = false;
+  const ENTER = {
+    curalor: (hosts) => gsap.fromTo(hosts, { clipPath: 'inset(0 0 100% 0)' }, { clipPath: 'inset(0 0 0% 0)', duration: 1.9, ease: 'power3.out', delay: 0.15, clearProps: 'clipPath' }),
+    autosphere: (hosts) => hosts.forEach((h) => { const cw = h.clientWidth / 7; h.style.setProperty('--cw', cw + 'px'); h.classList.add('mask-slats'); gsap.fromTo(h, { '--w': '0px' }, { '--w': cw + 1 + 'px', duration: 1.3, ease: 'power3.inOut', delay: 0.1, onComplete: () => h.classList.remove('mask-slats') }); }), // a catalogue's index cards
+    pixtruct: (hosts) => gsap.fromTo(hosts, { clipPath: 'inset(100% 0 0 0)' }, { clipPath: 'inset(0% 0 0 0)', duration: 1.4, ease: 'steps(9)', delay: 0.1, clearProps: 'clipPath' }),                                                                      // built course by course
+    sep: (hosts) => gsap.fromTo(hosts, { clipPath: 'inset(0 50% 0 50%)' }, { clipPath: 'inset(0 0% 0 0%)', duration: 1.3, ease: 'expo.out', delay: 0.1, stagger: 0.18, clearProps: 'clipPath' }),                                              // layers open from the middle
+    morrow: (hosts) => gsap.fromTo(hosts, { clipPath: 'inset(44% 0 44% 0)' }, { clipPath: 'inset(0% 0 0% 0)', duration: 1.6, ease: 'power3.inOut', delay: 0.1, clearProps: 'clipPath' })                                                           // a lens aperture opening
+  };
   function firstView(p) {
     const id = p.dataset.id;
-    if (seenFirst.has(id) || env.reduced) return; seenFirst.add(id);
-    const st = STYLE[id], host = $('.wp__img', p);
-    if (id === 'curalor') gsap.fromTo(host, { clipPath: 'inset(0 0 100% 0)' }, { clipPath: 'inset(0 0 0% 0)', duration: 1.9, ease: 'power3.out', delay: 0.15 });
-    if (st && st.kind === 'prism' && host) {
-      const im = $('.i1', host);
-      const run = () => prismSwap({ host, from: im, to: im, dur: id === 'bmw' ? 1.4 : 2.0, intensity: id === 'bmw' ? 0.9 : 0.55, tilt: 0.3 });
-      im.complete ? run() : im.addEventListener('load', run, { once: true });
+    if (!entered || seenFirst.has(id) || env.reduced) return; seenFirst.add(id);
+    const st = STYLE[id], hosts = $$('.wp__img', p);
+    if (ENTER[id]) ENTER[id](hosts);
+    if (st && st.kind === 'prism' && hosts[0]) {
+      const host = hosts[0], im = $('.i1', host);
+      loaded(im).then((ok) => ok && !host._busy && prismSwap({ host, from: im, to: im, dur: id === 'bmw' ? 1.4 : 2.0, intensity: id === 'bmw' ? 0.9 : 0.55, tilt: 0.3 }));
     }
   }
+  ScrollTrigger.create({ trigger: sec, start: 'top 55%', once: true, onEnter: () => { entered = true; firstView(panels[Math.max(active, 0)]); } });
+  /* the progress bar is also a set of real buttons: where you are, and a direct way to any other project */
+  const bar = $('.work__bar');
+  bar.removeAttribute('aria-hidden');
+  bar.insertAdjacentHTML('beforeend', `<ol class="work__ticks">${SELECTED.map((id, k) => `<li><button type="button" data-tick="${k}" aria-label="Project ${k + 1} of ${n}: ${esc(byId(id).name)}"><span class="mono">${esc(byId(id).name)}</span></button></li>`).join('')}</ol>`);
+  const ticks = $$('[data-tick]', bar);
+  const markTicks = (i) => ticks.forEach((t, k) => (k === i ? t.setAttribute('aria-current', 'true') : t.removeAttribute('aria-current')));
   const rail = env.reduced || innerWidth < 900;
   sec.classList.toggle('work--rail', rail);
   track.addEventListener('click', (e) => { const b = e.target.closest('[data-alt]'); if (b) swapView(b.closest('.wp'), b); });
 
-  /* upcoming pictures load before they are needed, so nothing flashes in while the track moves */
-  const warm = () => $$('img', track).forEach((im, k) => { im.loading = 'eager'; setTimeout(() => im.decode && im.decode().catch(() => {}), 120 * k); });
-  addEventListener('load', () => setTimeout(() => (window.requestIdleCallback || setTimeout)(warm, { timeout: 4000 }), 3000), { once: true });
+  /* Pictures are warmed in the order they will be needed: the first project at once, then the project after the active
+     one, and so on, one decode at a time. (initWork itself runs after the window "load" event, so this must not wait for
+     that event: a listener registered here would never fire.) Broken files are flagged so the layout never shows an
+     empty frame. */
+  const order = [...Array(n).keys()];
+  const queue = [], queued = new Set();
+  const enqueue = (pi, alt = false) => { const p = panels[pi]; if (!p) return; $$('img', p).forEach((im, k) => { if ((alt ? k > 0 : true) && !queued.has(im)) { queued.add(im); queue.push(im); } }); };
+  let busy = false;
+  const pump = () => {
+    if (busy) return;
+    const im = queue.shift(); if (!im) return;
+    busy = true; im.loading = 'eager';
+    const fin = () => { busy = false; setTimeout(() => (window.requestIdleCallback || setTimeout)(pump, { timeout: 1500 }), 200); };
+    const bad = () => { im.closest('.wp__img')?.classList.add('is-broken'); im.style.visibility = 'hidden'; fin(); };
+    (im.decode ? im.decode() : loaded(im).then((ok) => ok || Promise.reject())).then(fin, bad);
+  };
+  order.forEach((i) => enqueue(i));
+  panels.forEach((p, i) => $$('img', p).forEach((im) => im.addEventListener('error', () => { im.closest('.wp__img')?.classList.add('is-broken'); }, { once: true })));
+  const prioritise = (i) => { [i + 2, i + 1, i].forEach((k) => { const p = panels[k]; if (!p) return; $$('img', p).forEach((im) => { const at = queue.indexOf(im); if (at >= 0) { queue.splice(at, 1); queue.unshift(im); } }); }); pump(); };
+  pump();
 
   /* section entrance: heading resolves line by line, the track rises out of the dark */
   const head = $('.work__title', sec);
@@ -165,6 +203,7 @@ export function initWork() {
     vp.addEventListener('scroll', upd, { passive: true }); upd();
     const step = (d) => vp.scrollBy({ left: d * (panels[0].offsetWidth + 16), behavior: env.reduced ? 'auto' : 'smooth' });
     $('#work-prev').onclick = () => step(-1); $('#work-next').onclick = () => step(1);
+    ticks.forEach((t) => t.addEventListener('click', () => panels[+t.dataset.tick].scrollIntoView({ behavior: env.reduced ? 'auto' : 'smooth', inline: 'center', block: 'nearest' })));
     vp.tabIndex = 0; vp.setAttribute('role', 'group'); vp.setAttribute('aria-label', 'Selected projects, scroll horizontally');
     $$('.wp__go, .wp__alt', vp).forEach((a) => { a.removeAttribute('aria-hidden'); a.removeAttribute('tabindex'); });
     return;
@@ -195,6 +234,7 @@ export function initWork() {
     scrollTo(st.start + (i / (n - 1)) * (st.end - st.start));
   };
   $('#work-prev').onclick = () => jump(-1); $('#work-next').onclick = () => jump(1);
+  ticks.forEach((t) => t.addEventListener('click', () => scrollTo(st.start + (+t.dataset.tick / (n - 1)) * (st.end - st.start))));
   addEventListener('keydown', (e) => {
     if (!st.isActive || !$('#file').hidden) return;
     if (/input|textarea|select/i.test(document.activeElement.tagName)) return;

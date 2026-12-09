@@ -292,7 +292,7 @@ export async function initHero(canvas, hero, opts = {}) {
 
   /* state driven by intro time + scroll */
   const S = { p: 0 };
-  const copy = $('#hero-copy'), caption = $('#hero-caption');
+  const copy = $('#hero-copy'), caption = $('#hero-caption'), stick = hero.querySelector('.hero__sticky') || hero;
   const ease = (x) => (x < 0.5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2);
   function apply(p) {
     S.p = p;
@@ -304,6 +304,7 @@ export async function initHero(canvas, hero, opts = {}) {
     labels.forEach((l) => (l.style.opacity = lab));
     const dolly = ease(clamp((p - 0.78) / 0.22, 0, 1));
     camera.position.z = 14 - dolly * 6;
+    stick.style.opacity = 1 - clamp((p - 0.9) / 0.1, 0, 1);       // the network dissolves into the dark the star field opens from
   }
   const st = ScrollTrigger.create({ trigger: hero, start: 'top top', end: 'bottom bottom', onUpdate: (s) => apply(s.progress) });
 
