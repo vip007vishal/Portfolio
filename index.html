@@ -143,22 +143,17 @@
 
 <!-- 02 · SELECTED WORK ---------------------------------------------- -->
 <section id="work" class="work" aria-labelledby="work-title" data-chapter="Selected work">
-  <div class="work__pin" id="work-pin">
-    <header class="work__head">
-      <p class="mono sec-head__idx">01 / Selected work</p>
-      <h2 class="work__title" id="work-title"><span class="ln"><span>Six pieces,</span></span><br><span class="ln"><span><em>six different worlds.</em></span></span></h2>
-    </header>
-    <div class="work__viewport">
-      <ol class="work__track" id="work-track" aria-label="Selected projects"></ol>
+  <header class="work__head">
+    <p class="mono sec-head__idx">01 / Selected work</p>
+    <h2 class="work__title" id="work-title"><span class="ln"><span>Six pieces,</span></span> <span class="ln"><span><em>six different worlds.</em></span></span></h2>
+  </header>
+  <div class="xhb">
+    <div class="xhb__stage" id="work-stage-wrap">
+      <div class="xhb__frame" id="work-stage"></div>
+      <div class="xhb__hud mono" aria-live="polite"><b id="work-cur">01</b> / <span id="work-total">06</span><span class="xhb__name" id="work-name"></span></div>
+      <nav class="xhb__index" aria-label="Project index"><div class="xhb__line" aria-hidden="true"><i id="work-prog"></i></div><ol id="work-index"></ol></nav>
     </div>
-    <div class="work__ui">
-      <p class="work__count mono" aria-live="polite"><b id="work-cur">01</b> / <span id="work-total">06</span><span class="work__now" id="work-name"></span></p>
-      <div class="work__bar" aria-hidden="true"><i id="work-prog"></i></div>
-      <div class="work__nav">
-        <button type="button" id="work-prev" class="work__arrow" aria-label="Previous project"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M19 12H5m6-6-6 6 6 6"/></svg></button>
-        <button type="button" id="work-next" class="work__arrow" aria-label="Next project"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></button>
-      </div>
-    </div>
+    <ol class="xhb__list" id="work-list" aria-label="Selected projects"></ol>
   </div>
 </section>
 

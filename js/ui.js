@@ -15,7 +15,7 @@ export function initUI() {
     if (!t) return;
     e.preventDefault();
     closeMenu();
-    scrollTo(id === 'top' ? 0 : t, { offset: id === 'work' || id === 'top' ? 0 : id === 'cosmos' ? Math.max(innerHeight, 560) : -8 }); // the star field sits under the hero's last screen
+    scrollTo(id === 'top' ? 0 : t, { offset: id === 'work' || id === 'top' ? 0 : id === 'cosmos' ? Math.max(innerHeight, 560) + innerHeight * 0.27 : -8 }); // the star field sits under the hero's last screen
     history.replaceState(null, '', id === 'top' ? location.pathname : '#' + id);
   });
   $('#to-top').addEventListener('click', () => scrollTo(0));

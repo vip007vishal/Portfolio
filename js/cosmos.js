@@ -207,9 +207,9 @@ const VS = 'attribute vec2 p; void main(){ gl_Position = vec4(p, 0., 1.); }';
 /* ---- the camera: every value the shader reads, with the scroll-time at which it changes ---------------------------
    Times are fractions of the JOURNEY (0..1). The journey occupies the first part of the section's scroll; the
    statements occupy the rest (see JOURNEY below). */
-const START = { uTravel: 0, uB: 0, uCollapse: 0, uDisk: 0, uRing: 0, uCore: 0, uRoll: -0.14, uStreak: 0, uReveal: 0, uTunnel: 0, uTun: 0, uExit: 0, uTunGain: 1, uAfter: 0, uHaze: 0, uQ: 0, camX: 0, camY: 0, uFade: 0 };
+const START = { uTravel: 0, uB: 0, uCollapse: 0, uDisk: 0, uRing: 0, uCore: 0, uRoll: -0.14, uStreak: 0, uReveal: 0.3, uTunnel: 0, uTun: 0, uExit: 0, uTunGain: 1, uAfter: 0, uHaze: 0, uQ: 0, camX: 0, camY: 0, uFade: 0 };
 const KEYS = {
-  uReveal:  [[0, 0], [0.14, 1]],                                              // 1 wide star field fades up out of the dark
+  uReveal:  [[0, 0.3], [0.06, 1]],                                              // 1 wide star field fades up out of the dark
   uTravel:  [[0, 0], [0.15, 0.5], [0.30, 2.1], [0.6, 5.4], [0.8, 9.5], [0.88, 11.5]],   // 2 forward flight, accelerating
   uCore:    [[0.26, 0], [0.34, 0.8], [0.45, 1], [0.7, 0.8], [0.8, 0.5]],      // 3 the collapsed star appears: one compact point
   uB:       [[0.26, 0], [0.33, 0.012], [0.45, 0.034], [0.60, 0.09], [0.72, 0.26], [0.80, 0.62], [0.86, 1.5], [0.9, 3.2]], // 4-5 it grows, then the view enters it

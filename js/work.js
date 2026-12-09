@@ -1,52 +1,80 @@
 import { esc, $, $$, img, byId, techById, statusDot, env, clamp } from './util.js';
 import { scrollTo } from './scroll.js';
 import { prismSwap, prismCancel, imageBox } from './prism.js';
+import { attachGlass } from './glass.js';
+
+/* SELECTED WORK: an exhibition read by ordinary vertical scrolling. A sticky stage on the left holds six scenes, one per
+   project, each composed from that project's own idea; the information column on the right scrolls past and decides
+   which scene is on stage. No horizontal hijacking, no snapping, and the stage lets go naturally at the end. */
 
 const SELECTED = ['bmw', 'autosphere', 'pixtruct', 'curalor', 'sep', 'morrow'];
-const LAYOUTS = ['a', 'b', 'c', 'd', 'e', 'f'];
 const go = '<svg viewBox="0 0 20 12" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M0 6h18m-5-5 5 5-5 5"/></svg>';
 
-/* Each project changes its picture in its own way. Prism Warp is kept for the two scenes where light and glass belong
-   (the showroom and the beauty editorial); the others use a canvas mask built from that project's own idea. */
+/* how each project changes its second view (the same screenshots as the project file, never decorative repeats) */
 const STYLE = {
-  bmw:        { kind: 'prism', intensity: 1, dur: 1.15, label: 'Light' },
-  curalor:    { kind: 'prism', intensity: 0.65, dur: 1.9, label: 'Refract' },
+  bmw:        { kind: 'light', label: 'Light' },
   autosphere: { kind: 'cells', cols: 7, rows: 1, order: 'seq', grow: 'up', dur: 0.9, label: 'Index' },
-  pixtruct:   { kind: 'cells', cols: 11, rows: 6, order: 'rand', grow: 'both', dur: 1.0, label: 'Build' },
+  pixtruct:   { kind: 'build', label: 'Build' },
+  curalor:    { kind: 'prism', intensity: 0.65, dur: 1.9, label: 'Refract' },
+  sep:        { kind: 'layers', label: 'Layers' },
   morrow:     { kind: 'cells', cols: 1, rows: 7, order: 'seq', grow: 'y', dur: 1.1, label: 'Shutter' }
 };
-/* facts shown beside AutoSphere; each is stated in its project data (tagline and description) */
+/* facts shown on the stage; every one is stated in that project's own data */
 const SPEC = { autosphere: [['185', 'Vehicles'], ['12', 'Categories'], ['3D', 'Interactive models']] };
+const NOTES = { bmw: ['Twelve-light studio rig', '17-keyframe camera timeline', 'ACES filmic tone mapping'] };
 const FIG = { bmw: 'FIG. 01 · REAL-TIME 3D', pixtruct: 'VOXEL RENDERER · CUSTOM', morrow: 'DEMO CONTENT · NO BOOKING SERVICE' };
+const FLOW = ['Timetable', 'Halls', 'Seating', 'Report'];
+const COLS = 16, ROWS = 10;
 
-function panel(id, i) {
-  const p = byId(id), n = String(i + 1).padStart(2, '0'), l = LAYOUTS[i];
-  const [a, b] = p.images;
-  const alt = `${p.name}: ${p.kind}`;
-  const eager = i === 0 ? 'eager' : 'lazy', fp = i === 0 ? ' fetchpriority="high"' : '';
-  const open = `href="#project-${p.id}" data-open="${p.id}" data-cursor="Open" tabindex="-1" aria-label="Open the ${esc(p.name)} project file"`;
-  const imgs = l === 'e'
-    ? `<a class="wp__img wp__img--1" ${open}><img src="${img(a)}" alt="" loading="${eager}"${fp} width="1600" height="900"></a>
-       <a class="wp__img wp__img--2" ${open}><img src="${img(b)}" alt="" loading="lazy" width="1600" height="900"></a>
-       <svg class="wp__paths" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"><path d="M4 6 C30 6 30 20 50 20 S70 34 96 34"/><path d="M4 34 C30 34 30 20 50 20 S70 6 96 6" class="p2"/></svg>
-       <ol class="wp__flow mono" aria-label="Data flow"><li>Timetable</li><li>Halls</li><li>Seating</li><li>Report</li></ol>`
-    : `<a class="wp__img" data-view="0" ${open}><img class="i1" src="${img(a)}" alt="" loading="${eager}"${fp} width="1600" height="900"><img class="i2" src="${img(b)}" alt="" loading="lazy" width="1600" height="900"></a>`;
-  const stack = p.stack.slice(0, 5).map((s) => `<span>${esc(techById(s).label)}</span>`).join('');
-  const spec = SPEC[id] ? `<dl class="wp__spec mono">${SPEC[id].map(([v, k]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>` : '';
-  const altBtn = STYLE[id] ? `<button class="wp__alt mono" type="button" data-alt="${id}" aria-label="Show the other view of ${esc(p.name)}" tabindex="-1"><i aria-hidden="true"></i>${STYLE[id].label} <span aria-hidden="true">1/2</span></button>` : '';
-  return `<li class="wp" data-l="${l}" data-id="${p.id}" style="--accent:${p.accent}" aria-label="${esc(alt)}">
-    <div class="wp__in">
-      <span class="wp__num" aria-hidden="true">${n}</span>
-      ${imgs}${altBtn}
-      ${FIG[id] ? `<span class="wp__fig mono" aria-hidden="true">${FIG[id]}</span>` : ''}
-      <div class="wp__txt">
-        <p class="wp__meta mono"><span>${esc(p.kind)}</span><span class="st">${statusDot(p.status)}</span></p>
-        <h3 class="wp__title"><a href="#project-${p.id}" data-open="${p.id}">${esc(p.name)}</a></h3>
-        <p class="wp__desc">${esc(p.tagline)}</p>
-        ${spec}
-        <p class="wp__stack mono">${stack}</p>
-        <a class="wp__go mono" href="#project-${p.id}" data-open="${p.id}" tabindex="-1" aria-hidden="true">Open the file ${go}</a>
-      </div>
+const A = (p) => img(p.images[0]), B = (p) => img(p.images[1]);
+const cssUrl = (path) => `url("${new URL(path, document.baseURI).href}")`;   // custom properties resolve against the stylesheet, so give them absolute URLs
+const plate = (p, cls) => `<div class="xp ${cls}" data-view="0"><img class="i1" data-src="${A(p)}" alt="" decoding="async"><img class="i2" data-src2="${B(p)}" alt="" decoding="async"></div>`;
+
+const SCENE = {
+  bmw: (p) => `<div class="xs__glass" data-gl>
+      <img class="xb__img" data-src="${A(p)}" data-src2="${B(p)}" alt="" decoding="async" data-glass-layer>
+      <i class="xb__scrim" data-glass-layer></i>
+      <p class="xb__mega" data-glass-layer>M4 CS</p>
+    </div>
+    <span class="xb__sweep" aria-hidden="true"></span>
+    <ul class="xb__notes mono" aria-hidden="true">${NOTES.bmw.map((t) => `<li>${esc(t)}</li>`).join('')}</ul>
+    <span class="xb__hint mono" aria-hidden="true"><i></i>Drag the glass</span>`,
+  autosphere: (p) => `<div class="xa__slats" aria-hidden="true">${[0, 1, 2, 3, 4, 5].map((k) => `<i style="--k:${k}"></i>`).join('')}</div>
+    ${plate(p, 'xa__plate')}
+    <dl class="xa__spec mono">${SPEC.autosphere.map(([v, k]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>`,
+  pixtruct: () => `<div class="xv__grid" aria-hidden="true"></div>
+    <div class="xv" aria-hidden="true" style="--cols:${COLS};--rows:${ROWS}">${Array.from({ length: COLS * ROWS }, (_, c) => `<i style="--x:${c % COLS};--y:${(c / COLS) | 0}"></i>`).join('')}</div>`,
+  curalor: (p) => `<p class="xr__word" aria-hidden="true">Curalor</p>
+    ${plate(p, 'xr__arch')}
+    <div class="xr__card" aria-hidden="true"><img data-src2="${B(p)}" alt="" decoding="async"></div><i class="xr__ring" aria-hidden="true"></i>`,
+  sep: (p) => `<div class="xe__back" aria-hidden="true"><img data-src2="${B(p)}" alt="" decoding="async"></div>
+    ${plate(p, 'xe__frame')}
+    <svg class="xe__paths" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"><path d="M4 34 C30 34 30 20 50 20 S70 6 96 6"/><path d="M4 6 C30 6 30 20 50 20 S70 34 96 34" class="p2"/></svg>
+    <ol class="xe__flow mono" aria-label="Data flow">${FLOW.map((t) => `<li>${t}</li>`).join('')}</ol>`,
+  morrow: (p) => `<div class="xm__strip" aria-hidden="true"><div class="xm__reel">${[0, 1, 0, 1, 0, 1, 0, 1].map((k) => `<i data-f="${k}"></i>`).join('')}</div></div>
+    ${plate(p, 'xm__main')}`
+};
+
+function scene(id, i) {
+  const p = byId(id);
+  return `<div class="xs xs--${id}" data-id="${id}" data-i="${i}" style="--accent:${p.accent}" role="img" aria-label="${esc(p.name)}: ${esc(p.kind)}">
+    ${SCENE[id](p)}${FIG[id] ? `<span class="xs__fig mono" aria-hidden="true">${FIG[id]}</span>` : ''}
+    <span class="xs__broken mono" aria-hidden="true">${esc(p.name)}</span></div>`;
+}
+
+function chapter(id, i) {
+  const p = byId(id), n = String(i + 1).padStart(2, '0');
+  const stack = p.stack.slice(0, 6).map((s) => `<span>${esc(techById(s).label)}</span>`).join('');
+  const alt = STYLE[id] ? `<button class="xc__alt mono" type="button" data-alt="${id}" aria-label="Show the other view of ${esc(p.name)}"><i aria-hidden="true"></i>${STYLE[id].label} <span aria-hidden="true">1/2</span></button>` : '';
+  return `<li class="xc" data-id="${id}" data-i="${i}" style="--accent:${p.accent}" aria-label="${esc(p.name)}">
+    <div class="xc__in">
+      <p class="xc__idx mono"><span>${n}</span><i aria-hidden="true"></i>${esc(p.kind)}</p>
+      <h3 class="xc__t"><a href="#project-${p.id}" data-open="${p.id}">${esc(p.name)}</a></h3>
+      <p class="xc__st mono">${statusDot(p.status)}</p>
+      <p class="xc__tag">${esc(p.tagline)}</p>
+      <p class="xc__desc">${esc(p.desc)}</p>
+      <p class="xc__stack mono">${stack}</p>
+      <div class="xc__act">${alt}<a class="xc__go mono" href="#project-${p.id}" data-open="${p.id}">Open the project file ${go}</a></div>
     </div></li>`;
 }
 
@@ -96,156 +124,176 @@ function cellsSwap(host, to, st) {
 
 const loaded = (im) => (im.complete && im.naturalWidth ? Promise.resolve(true) : new Promise((r) => { im.loading = 'eager'; im.addEventListener('load', () => r(true), { once: true }); im.addEventListener('error', () => r(false), { once: true }); if (im.complete) r(!!im.naturalWidth); }));
 
-async function swapView(p, btn) {
-  const host = $('.wp__img', p), id = p.dataset.id, st = STYLE[id];
-  if (!host || !st || host._busy) return;
-  host._busy = true; btn && btn.setAttribute('aria-busy', 'true');
+
+/* ---- second views ---------------------------------------------------------------------------------------------- */
+function setSrc(im, key) { if (im && im.dataset[key] && !im.getAttribute('src')) im.src = im.dataset[key]; }
+
+async function ensureAlt(sc, p) {
+  const ims = $$('[data-src2]', sc);
+  ims.forEach((im) => setSrc(im, 'src2'));
+  sc.style.setProperty('--imB', cssUrl(B(p)));
+  const res = await Promise.all(ims.map(loaded));
+  return res.every(Boolean);
+}
+
+async function swapPlate(sc, st, id) {
+  const host = $('.xp', sc);
+  if (!host) return;
   const cur = +host.dataset.view, next = 1 - cur;
   const from = $(cur ? '.i2' : '.i1', host), to = $(next ? '.i2' : '.i1', host);
-  try {
-    const [okFrom, okTo] = await Promise.all([loaded(from), loaded(to)]);
-    if (!okTo) { btn && (btn.hidden = true); return; }           // the other view is missing: keep the one we have
-    let done = false;
-    if (st.kind === 'prism' && okFrom) done = await prismSwap({ host, from, to, dur: st.dur, intensity: st.intensity, tilt: id === 'curalor' ? 0.1 : 0.3 });
-    if (st.kind === 'prism' && done) host.dataset.view = String(next);
-    else if (st.kind === 'prism') { host.classList.add('fade'); host.dataset.view = String(next); }
-    else if (!env.reduced && st.kind === 'cells') { try { await cellsSwap(host, to, st); host.dataset.view = String(next); } finally { host._cv && host._cv.remove(); host._cv = null; } }
-    else { host.classList.add('fade'); host.dataset.view = String(next); } // reduced motion / no WebGL: a plain cross-fade
-  } finally {
-    host._busy = false; btn && btn.removeAttribute('aria-busy');
-    if (btn) btn.querySelector('span').textContent = `${+host.dataset.view + 1}/2`;
-  }
+  const [okFrom, okTo] = await Promise.all([loaded(from), loaded(to)]);
+  if (!okTo) throw new Error('missing');
+  let done = false;
+  if (st.kind === 'prism' && okFrom) done = await prismSwap({ host, from, to, dur: st.dur, intensity: st.intensity, tilt: id === 'curalor' ? 0.1 : 0.3 });
+  if (st.kind === 'prism' && done) host.dataset.view = String(next);
+  else if (!env.reduced && st.kind === 'cells') { try { await cellsSwap(host, to, st); host.dataset.view = String(next); } finally { host._cv && host._cv.remove(); host._cv = null; } }
+  else { host.classList.add('fade'); host.dataset.view = String(next); }   // layers, reduced motion or no WebGL: a plain cross-fade
 }
 
 export function initWork() {
   const { gsap, ScrollTrigger } = window;
-  const track = $('#work-track'), sec = $('#work'), pin = $('#work-pin');
-  track.innerHTML = SELECTED.map(panel).join('');
-  const panels = $$('.wp', track), n = panels.length;
+  const sec = $('#work'), stage = $('#work-stage'), list = $('#work-list');
+  stage.innerHTML = SELECTED.map(scene).join('');
+  list.innerHTML = SELECTED.map(chapter).join('');
+  const scenes = $$('.xs', stage), chaps = $$('.xc', list), n = scenes.length;
+  const view = SELECTED.map(() => 0);
+  const cur = $('#work-cur'), nameEl = $('#work-name'), fill = $('#work-prog');
   $('#work-total').textContent = String(n).padStart(2, '0');
-  const cur = $('#work-cur'), prog = $('#work-prog'), nameEl = $('#work-name');
-  let active = -1;
-  const setIdx = (i) => {
-    i = clamp(i, 0, n - 1);
-    if (i === active) return;
-    active = i;
-    cur.textContent = String(i + 1).padStart(2, '0');
-    if (nameEl) nameEl.textContent = byId(SELECTED[i]).name;
-    panels.forEach((p, k) => p.classList.toggle('is-active', k === i));
-    markTicks(i);
-    pin.style.setProperty('--glow', byId(SELECTED[i]).accent);
-    firstView(panels[i]);
-    prioritise(i);
-  };
-  /* The first time a scene is reached on screen it gets one deliberate "image moment", built from that project's own idea.
-     (It waits for the section to be visible: playing it while the section is still off-screen would waste it.) */
-  const seenFirst = new Set();
-  let entered = false;
+  const idx = $('#work-index');
+  idx.innerHTML = SELECTED.map((id, k) => `<li><button type="button" data-tick="${k}" aria-label="Project ${k + 1} of ${n}: ${esc(byId(id).name)}"><b class="mono">${String(k + 1).padStart(2, '0')}</b><span class="mono">${esc(byId(id).name)}</span></button></li>`).join('');
+  const ticks = $$('[data-tick]', idx);
+
+  /* ---- pictures: the active scene and the next one only, never all twelve at once ---- */
+  const ready = new Map();
+  function loadScene(i) {
+    if (i < 0 || i >= n) return Promise.resolve(false);
+    if (ready.has(i)) return ready.get(i);
+    const sc = scenes[i], p = byId(SELECTED[i]);
+    sc.style.setProperty('--imA', cssUrl(A(p)));
+    const ims = $$('[data-src]', sc);
+    ims.forEach((im) => setSrc(im, 'src'));
+    const probe = new Image(); probe.src = A(p);            // the cell mosaic and the film reel paint from CSS, so test the file itself
+    const pr = Promise.all([...ims.map(loaded), loaded(probe)]).then((r) => {
+      const ok = r.every(Boolean);
+      if (!ok) sc.classList.add('is-broken');
+      return ok;
+    });
+    ready.set(i, pr);
+    return pr;
+  }
+
+  /* ---- the Liquid Glass tile lives on the BMW scene only; it exists while that scene is on stage ---- */
+  const glass = { inst: null, want: false, busy: false };
+  async function glassOn() {
+    glass.want = true;
+    if (glass.inst || glass.busy) return;
+    const host = $('[data-gl]', scenes[0]); if (!host) return;
+    glass.busy = true;
+    await loadScene(0);
+    if (glass.want) {
+      const inst = await attachGlass(host, { look: 'prism', mode: 'drag' });
+      if (inst && !glass.want) inst.destroy(); else glass.inst = inst;
+    }
+    glass.busy = false;
+    if (!glass.want && glass.inst) glassOff();
+  }
+  function glassOff() { glass.want = false; if (glass.inst) { glass.inst.destroy(); glass.inst = null; } }
+
+  /* ---- scene entrances: each project arrives in its own way ---- */
   const ENTER = {
-    curalor: (hosts) => gsap.fromTo(hosts, { clipPath: 'inset(0 0 100% 0)' }, { clipPath: 'inset(0 0 0% 0)', duration: 1.9, ease: 'power3.out', delay: 0.15, clearProps: 'clipPath' }),
-    autosphere: (hosts) => hosts.forEach((h) => { const cw = h.clientWidth / 7; h.style.setProperty('--cw', cw + 'px'); h.classList.add('mask-slats'); gsap.fromTo(h, { '--w': '0px' }, { '--w': cw + 1 + 'px', duration: 1.3, ease: 'power3.inOut', delay: 0.1, onComplete: () => h.classList.remove('mask-slats') }); }), // a catalogue's index cards
-    pixtruct: (hosts) => gsap.fromTo(hosts, { clipPath: 'inset(100% 0 0 0)' }, { clipPath: 'inset(0% 0 0 0)', duration: 1.4, ease: 'steps(9)', delay: 0.1, clearProps: 'clipPath' }),                                                                      // built course by course
-    sep: (hosts) => gsap.fromTo(hosts, { clipPath: 'inset(0 50% 0 50%)' }, { clipPath: 'inset(0 0% 0 0%)', duration: 1.3, ease: 'expo.out', delay: 0.1, stagger: 0.18, clearProps: 'clipPath' }),                                              // layers open from the middle
-    morrow: (hosts) => gsap.fromTo(hosts, { clipPath: 'inset(44% 0 44% 0)' }, { clipPath: 'inset(0% 0 0% 0)', duration: 1.6, ease: 'power3.inOut', delay: 0.1, clearProps: 'clipPath' })                                                           // a lens aperture opening
+    bmw: (sc) => { const tl = gsap.timeline(); tl.fromTo($('.xs__glass', sc), { clipPath: 'inset(0 100% 0 0)' }, { clipPath: 'inset(0 0% 0 0)', duration: 1.1, ease: 'expo.inOut', clearProps: 'clipPath' })
+        .fromTo($('.xb__sweep', sc), { xPercent: -120 }, { xPercent: 220, duration: 1.5, ease: 'power2.inOut' }, 0.05)
+        .from($$('.xb__notes li', sc), { opacity: 0, y: 14, duration: 0.7, stagger: 0.12, ease: 'power3.out' }, 0.7); return tl; },
+    autosphere: (sc) => { const tl = gsap.timeline(); tl.from($$('.xa__slats i', sc), { scaleY: 0, duration: 0.95, stagger: 0.07, ease: 'expo.out', transformOrigin: '50% 100%' })
+        .from($('.xa__plate', sc), { opacity: 0, x: 70, duration: 1.1, ease: 'expo.out' }, 0.3).from($$('.xa__spec div', sc), { opacity: 0, y: 12, duration: 0.6, stagger: 0.1 }, 0.8); return tl; },
+    pixtruct: (sc) => assemble(sc),
+    curalor: (sc) => { const tl = gsap.timeline(); tl.fromTo($('.xr__arch', sc), { clipPath: 'inset(100% 0 0 0)' }, { clipPath: 'inset(0% 0 0 0)', duration: 1.7, ease: 'power3.out', clearProps: 'clipPath' })
+        .from($('.xr__word', sc), { opacity: 0, letterSpacing: '0.08em', duration: 1.8, ease: 'power2.out' }, 0).from($('.xr__card', sc), { opacity: 0, y: 40, duration: 1.2, ease: 'power3.out' }, 0.7)
+        .from($('.xr__ring', sc), { scale: 0.7, opacity: 0, duration: 1.4, ease: 'expo.out' }, 0.3); return tl; },
+    sep: (sc) => { const tl = gsap.timeline(); tl.fromTo($('.xe__frame', sc), { clipPath: 'inset(0 50% 0 50%)' }, { clipPath: 'inset(0 0% 0 0%)', duration: 1.2, ease: 'expo.out', clearProps: 'clipPath' })
+        .from($('.xe__back', sc), { opacity: 0, y: 50, duration: 1.2, ease: 'power3.out' }, 0.15).fromTo($$('.xe__paths path', sc), { strokeDasharray: 1, strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 1.6, ease: 'power2.inOut', stagger: 0.2 }, 0.4)
+        .from($$('.xe__flow li', sc), { opacity: 0, y: 12, duration: 0.5, stagger: 0.12 }, 0.9); return tl; },
+    morrow: (sc) => { const tl = gsap.timeline(); tl.fromTo($('.xm__main', sc), { clipPath: 'inset(44% 0 44% 0)' }, { clipPath: 'inset(0% 0 0% 0)', duration: 1.5, ease: 'power3.inOut', clearProps: 'clipPath' })
+        .from($('.xm__strip', sc), { opacity: 0, duration: 2.2, ease: 'power2.out' }, 0); return tl; }
   };
-  function firstView(p) {
-    const id = p.dataset.id;
-    if (!entered || seenFirst.has(id) || env.reduced) return; seenFirst.add(id);
-    const st = STYLE[id], hosts = $$('.wp__img', p);
-    if (ENTER[id]) ENTER[id](hosts);
-    if (st && st.kind === 'prism' && hosts[0]) {
-      const host = hosts[0], im = $('.i1', host);
-      loaded(im).then((ok) => ok && !host._busy && prismSwap({ host, from: im, to: im, dur: id === 'bmw' ? 1.4 : 2.0, intensity: id === 'bmw' ? 0.9 : 0.55, tilt: 0.3 }));
+  function assemble(sc) {
+    const cells = $$('.xv i', sc);
+    return gsap.fromTo(cells, { opacity: 0, scale: 0.15, y: () => gsap.utils.random(-70, -16) }, { opacity: 1, scale: 1, y: 0, duration: 0.6, ease: 'back.out(1.5)', stagger: { amount: 1.05, from: 'random' }, clearProps: 'transform,opacity' });
+  }
+  const CLEAR = '.xs__glass,.xb__sweep,.xb__notes li,.xa__slats i,.xa__plate,.xa__spec div,.xv i,.xr__arch,.xr__word,.xr__card,.xr__ring,.xe__frame,.xe__back,.xe__paths path,.xe__flow li,.xm__main,.xm__strip';
+
+  let active = -1, token = 0;
+  const live = new Array(n).fill(null);
+  async function show(i) {
+    if (i === active) return;
+    const prev = active; active = i;
+    const my = ++token, sc = scenes[i], id = SELECTED[i];
+    nameEl.textContent = byId(id).name; cur.textContent = String(i + 1).padStart(2, '0');
+    chaps.forEach((c, k) => c.classList.toggle('is-active', k === i));
+    scenes.forEach((s, k) => s.classList.toggle('is-live', k === i));
+    ticks.forEach((t, k) => (k === i ? t.setAttribute('aria-current', 'true') : t.removeAttribute('aria-current')));
+    stage.style.setProperty('--glow', byId(id).accent);
+    const ok = await Promise.race([loadScene(i), new Promise((r) => setTimeout(() => r(null), 900))]);   // never an empty frame, never a stall
+    if (my !== token) return;
+    loadScene(i + 1);
+    setTimeout(() => active === i && SELECTED[i] && ensureAlt(sc, byId(id)), 1400);
+    scenes.forEach((s, k) => { if (k !== i && k !== prev) { s.style.visibility = 'hidden'; s.style.opacity = 0; } });
+    if (prev >= 0 && prev !== i) {
+      const ps = scenes[prev];
+      if (env.reduced) { ps.style.visibility = 'hidden'; ps.style.opacity = 0; } else gsap.to(ps, { opacity: 0, duration: 0.5, ease: 'power2.in', overwrite: true, onComplete: () => { if (active !== prev) ps.style.visibility = 'hidden'; } });
+      if (prev === 0) glassOff();
     }
+    live[i] && live[i].kill();
+    gsap.killTweensOf(sc); $$(CLEAR, sc).forEach((e) => gsap.killTweensOf(e));
+    gsap.set(sc, { visibility: 'visible', opacity: 1, overwrite: true });
+    if (env.reduced) { if (i === 0) glassOn(); return; }
+    live[i] = ENTER[id] ? ENTER[id](sc) : null;
+    if (i === 0) setTimeout(() => active === 0 && glassOn(), 900);
+    void ok;
   }
-  ScrollTrigger.create({ trigger: sec, start: 'top 55%', once: true, onEnter: () => { entered = true; firstView(panels[Math.max(active, 0)]); } });
-  /* the progress bar is also a set of real buttons: where you are, and a direct way to any other project */
-  const bar = $('.work__bar');
-  bar.removeAttribute('aria-hidden');
-  bar.insertAdjacentHTML('beforeend', `<ol class="work__ticks">${SELECTED.map((id, k) => `<li><button type="button" data-tick="${k}" aria-label="Project ${k + 1} of ${n}: ${esc(byId(id).name)}"><span class="mono">${esc(byId(id).name)}</span></button></li>`).join('')}</ol>`);
-  const ticks = $$('[data-tick]', bar);
-  const markTicks = (i) => ticks.forEach((t, k) => (k === i ? t.setAttribute('aria-current', 'true') : t.removeAttribute('aria-current')));
-  const rail = env.reduced || innerWidth < 900;
-  sec.classList.toggle('work--rail', rail);
-  track.addEventListener('click', (e) => { const b = e.target.closest('[data-alt]'); if (b) swapView(b.closest('.wp'), b); });
+  scenes.forEach((s, k) => { s.style.visibility = 'hidden'; s.style.opacity = 0; });
 
-  /* Pictures are warmed in the order they will be needed: the first project at once, then the project after the active
-     one, and so on, one decode at a time. (initWork itself runs after the window "load" event, so this must not wait for
-     that event: a listener registered here would never fire.) Broken files are flagged so the layout never shows an
-     empty frame. */
-  const order = [...Array(n).keys()];
-  const queue = [], queued = new Set();
-  const enqueue = (pi, alt = false) => { const p = panels[pi]; if (!p) return; $$('img', p).forEach((im, k) => { if ((alt ? k > 0 : true) && !queued.has(im)) { queued.add(im); queue.push(im); } }); };
-  let busy = false;
-  const pump = () => {
-    if (busy) return;
-    const im = queue.shift(); if (!im) return;
-    busy = true; im.loading = 'eager';
-    const fin = () => { busy = false; setTimeout(() => (window.requestIdleCallback || setTimeout)(pump, { timeout: 1500 }), 200); };
-    const bad = () => { im.closest('.wp__img')?.classList.add('is-broken'); im.style.visibility = 'hidden'; fin(); };
-    (im.decode ? im.decode() : loaded(im).then((ok) => ok || Promise.reject())).then(fin, bad);
-  };
-  order.forEach((i) => enqueue(i));
-  panels.forEach((p, i) => $$('img', p).forEach((im) => im.addEventListener('error', () => { im.closest('.wp__img')?.classList.add('is-broken'); }, { once: true })));
-  const prioritise = (i) => { [i + 2, i + 1, i].forEach((k) => { const p = panels[k]; if (!p) return; $$('img', p).forEach((im) => { const at = queue.indexOf(im); if (at >= 0) { queue.splice(at, 1); queue.unshift(im); } }); }); pump(); };
-  pump();
+  /* ---- which project is "current" is decided by the information column crossing the middle of the screen ---- */
+  chaps.forEach((c, i) => ScrollTrigger.create({ trigger: c, start: () => (innerWidth < 900 && innerHeight > 520 ? 'top 72%' : 'top 58%'), end: () => (innerWidth < 900 && innerHeight > 520 ? 'bottom 72%' : 'bottom 58%'), onToggle: (s) => s.isActive && show(i) }));
+  ScrollTrigger.create({ trigger: list, start: 'top 58%', end: 'bottom 58%', onUpdate: (s) => (fill.style.transform = `scaleY(${clamp(s.progress, 0.02, 1)})`) });
+  ScrollTrigger.create({ trigger: sec, start: 'top 140%', once: true, onEnter: () => loadScene(0) });
+  /* the glass is an expensive WebGL context: it goes away whenever the exhibition is off screen */
+  ScrollTrigger.create({ trigger: $('.xhb'), start: 'top bottom', end: 'bottom top', onLeave: glassOff, onLeaveBack: glassOff, onEnter: () => active === 0 && glassOn(), onEnterBack: () => active === 0 && glassOn() });
+  show(0);
 
-  /* section entrance: heading resolves line by line, the track rises out of the dark */
-  const head = $('.work__title', sec);
-  if (!env.reduced) {
-    gsap.from($$('.work__title .ln > span', sec), { yPercent: 115, duration: 1.2, ease: 'expo.out', stagger: 0.12, scrollTrigger: { trigger: sec, start: 'top 75%', once: true } });
-    gsap.from($('.work__viewport', sec), { opacity: 0, y: 60, duration: 1.4, ease: 'power3.out', scrollTrigger: { trigger: sec, start: 'top 70%', once: true } });
-  }
-
-  if (rail) { /* native snap rail: phones, tablets and reduced motion */
-    const vp = $('.work__viewport');
-    const upd = () => { const c = vp.scrollLeft + vp.clientWidth / 2; let best = 0, bd = 1e9; panels.forEach((p, i) => { const d = Math.abs(p.offsetLeft + p.offsetWidth / 2 - c); if (d < bd) { bd = d; best = i; } }); setIdx(best); prog.style.transform = `scaleX(${(best + 1) / n})`; };
-    vp.addEventListener('scroll', upd, { passive: true }); upd();
-    const step = (d) => vp.scrollBy({ left: d * (panels[0].offsetWidth + 16), behavior: env.reduced ? 'auto' : 'smooth' });
-    $('#work-prev').onclick = () => step(-1); $('#work-next').onclick = () => step(1);
-    ticks.forEach((t) => t.addEventListener('click', () => panels[+t.dataset.tick].scrollIntoView({ behavior: env.reduced ? 'auto' : 'smooth', inline: 'center', block: 'nearest' })));
-    vp.tabIndex = 0; vp.setAttribute('role', 'group'); vp.setAttribute('aria-label', 'Selected projects, scroll horizontally');
-    $$('.wp__go, .wp__alt', vp).forEach((a) => { a.removeAttribute('aria-hidden'); a.removeAttribute('tabindex'); });
-    return;
-  }
-
-  const dist = () => Math.max(0, track.scrollWidth - pin.clientWidth);
-  const tween = gsap.to(track, {
-    x: () => -dist(), ease: 'none',
-    scrollTrigger: {
-      trigger: sec, start: 'top top', end: () => '+=' + dist() * 1.05, pin: pin, scrub: 0.7, invalidateOnRefresh: true, anticipatePin: 1,
-      onUpdate: (s) => { setIdx(Math.round(s.progress * (n - 1))); prog.style.transform = `scaleX(${(s.progress * (n - 1) + 1) / n})`; }
-    }
+  /* ---- controls ---- */
+  const toChapter = (k) => { const c = chaps[k]; const y = c.getBoundingClientRect().top + scrollY - Math.max(0, (innerHeight - c.offsetHeight) / 2) + 2; scrollTo(y, { immediate: env.reduced }); };
+  ticks.forEach((t) => t.addEventListener('click', () => toChapter(+t.dataset.tick)));
+  list.addEventListener('click', async (e) => {
+    const b = e.target.closest('[data-alt]'); if (!b || b._busy) return;
+    const i = SELECTED.indexOf(b.dataset.alt), id = b.dataset.alt, sc = scenes[i], st = STYLE[id], p = byId(id);
+    if (i !== active) toChapter(i);
+    b._busy = true; b.setAttribute('aria-busy', 'true');
+    try {
+      await loadScene(i);
+      if (!(await ensureAlt(sc, p))) { b.hidden = true; return; }       // the other view is missing: keep the one we have
+      const next = 1 - view[i];
+      if (st.kind === 'light') {
+        const im = $('.xb__img', sc), src = next ? im.dataset.src2 : im.dataset.src;
+        const sweep = $('.xb__sweep', sc);
+        if (!env.reduced) gsap.fromTo(sweep, { xPercent: -120 }, { xPercent: 220, duration: 1.1, ease: 'power2.inOut' });
+        await new Promise((r) => setTimeout(r, env.reduced ? 0 : 380));
+        im.src = src; await loaded(im); glass.inst && glass.inst.refresh();
+      } else if (st.kind === 'build') {
+        sc.style.setProperty('--imA', cssUrl(next ? B(p) : A(p)));
+        if (!env.reduced) await assemble(sc);
+      } else await swapPlate(sc, st, id);
+      view[i] = next;
+    } catch (_) { b.hidden = true; } finally { b._busy = false; b.removeAttribute('aria-busy'); b.querySelector('span').textContent = `${view[i] + 1}/2`; }
   });
-  const st = tween.scrollTrigger;
-  setIdx(0);
-
-  /* depth: images drift against the track, text and numerals drift the other way */
-  panels.forEach((p) => {
-    const sc = { trigger: p, containerAnimation: tween, start: 'left right', end: 'right left', scrub: true };
-    $$('.wp__img img', p).forEach((im) => gsap.fromTo(im, { xPercent: -3 }, { xPercent: 3, ease: 'none', scrollTrigger: sc }));
-    gsap.fromTo($('.wp__txt', p), { x: 70 }, { x: -70, ease: 'none', scrollTrigger: sc });
-    gsap.fromTo($('.wp__num', p), { x: -110 }, { x: 110, ease: 'none', scrollTrigger: sc });
-    gsap.from($('.wp__title', p), { yPercent: 40, opacity: 0, duration: 1, ease: 'expo.out', scrollTrigger: { trigger: p, containerAnimation: tween, start: 'left 85%', toggleActions: 'play none none none' } });
-  });
-
-  const jump = (d) => {
-    const i = clamp(Math.round(st.progress * (n - 1)) + d, 0, n - 1);
-    scrollTo(st.start + (i / (n - 1)) * (st.end - st.start));
-  };
-  $('#work-prev').onclick = () => jump(-1); $('#work-next').onclick = () => jump(1);
-  ticks.forEach((t) => t.addEventListener('click', () => scrollTo(st.start + (+t.dataset.tick / (n - 1)) * (st.end - st.start))));
   addEventListener('keydown', (e) => {
-    if (!st.isActive || !$('#file').hidden) return;
-    if (/input|textarea|select/i.test(document.activeElement.tagName)) return;
-    if (e.key === 'ArrowRight') { e.preventDefault(); jump(1); } else if (e.key === 'ArrowLeft') { e.preventDefault(); jump(-1); }
+    if ((e.key !== 'ArrowDown' && e.key !== 'ArrowUp') || e.altKey || e.ctrlKey || e.metaKey || !$('#file').hidden) return;
+    if (!document.activeElement || !idx.contains(document.activeElement)) return;     // only while the project index itself has focus
+    const k = clamp(active + (e.key === 'ArrowDown' ? 1 : -1), 0, n - 1); e.preventDefault(); toChapter(k); ticks[k].focus();
   });
-  /* tab focus inside the pinned section brings that panel into view */
-  track.addEventListener('focusin', (e) => {
-    const p = e.target.closest('.wp'); if (!p) return;
-    const i = panels.indexOf(p); if (i < 0 || Math.round(st.progress * (n - 1)) === i) return;
-    scrollTo(st.start + (i / (n - 1)) * (st.end - st.start), { immediate: true });
-  });
-  /* alt-view buttons are only reachable by keyboard for the active scene */
-  $$('.wp__alt', track).forEach((b) => b.removeAttribute('tabindex'));
+
+  /* ---- section entrance: heading resolves line by line ---- */
+  if (!env.reduced) gsap.from($$('.work__title .ln > span', sec), { yPercent: 115, duration: 1.2, ease: 'expo.out', stagger: 0.12, scrollTrigger: { trigger: sec, start: 'top 88%', once: true } });
+  /* late layout shifts (fonts, images) must not leave stale trigger positions */
+  if (window.ResizeObserver) new ResizeObserver(() => ScrollTrigger.refresh()).observe(list);
 }

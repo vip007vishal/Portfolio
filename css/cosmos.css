@@ -4,7 +4,7 @@
 .wd { display: inline-block; overflow: hidden; vertical-align: top; padding: .08em .03em .18em; margin: -.08em -.03em -.18em; }
 .wd > span { display: inline-block; will-change: transform; }
 
-.cosmos { position: relative; z-index: 1; height: 820svh; margin-top: calc(-1 * max(100svh, 560px)); background: var(--ink-1); }
+.cosmos { position: relative; z-index: 1; height: 820svh; margin-top: calc(-1 * (max(100svh, 560px) + 27svh)); background: var(--ink-1); }
 /* The star field is pinned beneath the hero's last screen; the hero stage dissolves to ink and then lifts away like a curtain. */
 .hero { z-index: 2; }
 .cosmos__stick { position: sticky; top: 0; height: 100svh; min-height: 560px; overflow: hidden; isolation: isolate; background: var(--ink-1); }

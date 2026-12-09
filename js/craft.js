@@ -136,11 +136,12 @@ export function initProcess() {
     const cur = Math.min(4, Math.floor(p * 5));
     tag.textContent = `${String(cur + 1).padStart(2, '0')} · ${STAGE_NAMES[cur]}`;
   };
+  const absTop = (el) => el.getBoundingClientRect().top + window.scrollY;   // measured against the live viewport, so a 1080p screen starts when the scene appears
   const steps = $('#process-steps');
   steps.innerHTML = PROCESS.map((s) => `<li class="ps"><div class="ps__n" aria-hidden="true">${s.n}</div><h3>${esc(s.title)}</h3><p>${esc(s.body)}</p><ul>${s.out.map((o) => `<li>${esc(o)}</li>`).join('')}</ul></li>`).join('');
   const els = $$('.ps', steps);
   if (env.reduced) { els.forEach((e) => e.classList.add('is-on')); paint(0.999); return; }
   paint(0);
   gsap.set('#process-fg', { scaleX: 0, svgOrigin: '0 30' });
-  gsap.to('#process-fg', { scaleX: 1, ease: 'none', scrollTrigger: { trigger: '#process-track', start: 'top 70%', end: 'bottom 55%', scrub: 0.4, onUpdate: (s) => { els.forEach((e, i) => e.classList.toggle('is-on', s.progress >= i / els.length - 0.02)); paint(s.progress); } } });
+  gsap.to('#process-fg', { scaleX: 1, ease: 'none', scrollTrigger: { trigger: scene, invalidateOnRefresh: true, start: () => absTop(scene) - innerHeight * 0.88, end: () => Math.max(absTop(scene) - innerHeight * 0.88 + innerHeight * 0.7, absTop($('#process-track')) + $('#process-track').offsetHeight - innerHeight * 0.62), scrub: 0.4, onUpdate: (s) => { els.forEach((e, i) => e.classList.toggle('is-on', s.progress >= i / els.length - 0.02)); paint(s.progress); } } });
 }

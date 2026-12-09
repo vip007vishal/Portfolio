@@ -210,3 +210,18 @@
 .craft__btn[aria-current="true"]::before { width: .7rem; }
 .cs__demo { box-shadow: 0 2.6rem 5rem -2.8rem rgba(124, 77, 255, .4); }
 .d-fallback .btn { margin-top: .4rem; }
+
+/* ---- workbench refinement: a compact header so the bench is on screen at once, and a stage with presence ---- */
+.craft .sec-head { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); align-items: end; column-gap: clamp(2rem, 5vw, 6rem); row-gap: .8rem; margin-bottom: clamp(1.4rem, 4vh, 3rem); }
+.craft .sec-head__idx { grid-column: 1 / -1; }
+.craft .sec-title { font-size: clamp(2.5rem, 5.2vw, 6rem); line-height: .94; margin: 0; }
+.craft__lead { margin: 0 0 .6rem; max-width: 40ch; }
+.craft__grid { grid-template-columns: minmax(0, .66fr) minmax(0, 1.5fr); }
+.craft__btn { padding: clamp(.55rem, 1.1vw, 1rem) 0; }
+.craft__btn span:last-child { font-size: clamp(1.3rem, 2.3vw, 2.4rem); }
+.craft__stage { padding: clamp(.9rem, 1.6vw, 1.6rem); border: 1px solid var(--ink-line); background: radial-gradient(120% 80% at 80% 0%, rgba(124, 77, 255, .1), transparent 60%), rgba(255, 255, 255, .018); box-shadow: 0 2.4rem 5rem -2rem rgba(0, 0, 0, .65); }
+.craft__stage::before { content: ''; position: absolute; left: -1px; right: -1px; top: -1px; height: 2px; background: linear-gradient(90deg, var(--violet-hi), transparent 70%); }
+@media (max-width: 900px) {
+  .craft .sec-head { grid-template-columns: 1fr; }
+  .craft__grid { grid-template-columns: 1fr; }
+}

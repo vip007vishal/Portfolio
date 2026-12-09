@@ -163,6 +163,17 @@ export function heroStatic(canvas, hero) {
   };
   paint();
   addEventListener('resize', paint);
+  /* the same hand-off as the WebGL hero: copy and ink dissolve together so the star field beneath is revealed, never a curtain */
+  const stick = hero.querySelector('.hero__sticky') || hero, copy = hero.querySelector('#hero-copy');
+  const link = () => {
+    const ST = window.ScrollTrigger; if (!ST) return;
+    ST.create({ trigger: hero, start: 'top top', end: 'bottom bottom', onUpdate: (s) => {
+      const p = s.progress;
+      if (copy) copy.style.opacity = 1 - Math.min(1, Math.max(0, (p - 0.35) / 0.3));
+      stick.style.opacity = 1 - Math.min(1, Math.max(0, (p - 0.8) / 0.2));
+    } });
+  };
+  link();
   return {
     start() {
       /* text is revealed by CSS (html.is-open); nothing to do for the static hero */
@@ -299,12 +310,12 @@ export async function initHero(canvas, hero, opts = {}) {
     uni.uM2.value = ease(clamp((p - 0.06) / 0.62, 0, 1));
     const fade = clamp(p / 0.28, 0, 1);
     copy.style.opacity = 1 - fade; copy.style.transform = `translate3d(0,${-fade * 5}vh,0)`; copy.style.pointerEvents = fade > 0.6 ? 'none' : '';
-    const lab = clamp((p - 0.55) / 0.14, 0, 1) * (1 - clamp((p - 0.88) / 0.1, 0, 1));
+    const lab = clamp((p - 0.55) / 0.14, 0, 1) * (1 - clamp((p - 0.74) / 0.1, 0, 1));
     caption.style.opacity = lab;
     labels.forEach((l) => (l.style.opacity = lab));
     const dolly = ease(clamp((p - 0.78) / 0.22, 0, 1));
     camera.position.z = 14 - dolly * 6;
-    stick.style.opacity = 1 - clamp((p - 0.9) / 0.1, 0, 1);       // the network dissolves into the dark the star field opens from
+    stick.style.opacity = 1 - clamp((p - 0.8) / 0.2, 0, 1);       // the network and its ink dissolve together while the star field, already pinned beneath, opens
   }
   const st = ScrollTrigger.create({ trigger: hero, start: 'top top', end: 'bottom bottom', onUpdate: (s) => apply(s.progress) });
 
