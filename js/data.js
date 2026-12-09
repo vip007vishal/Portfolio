@@ -12,6 +12,8 @@ export const CONFIG = {
      site, so set it yourself, e.g. 'you@example.com'. While empty the
      form explains this instead of pretending to send. */
   email: '',
+  /* The cut-out photograph used by the opening sequence (a 640px derivative of assets/portrait/vishal.png). */
+  portrait: 'assets/portrait/vishal-640.webp',
   linkedin: '' // add a profile URL to show it in the footer and menu
 };
 
@@ -120,7 +122,7 @@ export const PROJECTS = [
     stack: ['react', 'typescript', 'go', 'postgresql', 'gemini'],
     live: 'https://vip007vishal.github.io/SEP_web/', repo: gh('SEP_web'),
     images: ['sep-1', 'sep-2'], thumb: 'sep-thumb',
-    note: 'The live page is the project’s showcase site.'
+    note: 'The live page is the project’s showcase site. The stack above is taken from that page (it names Go and PostgreSQL); the application source is not public, so it cannot be checked independently.'
   },
   {
     id: 'morrow', name: 'Morrow', kind: 'Café & kitchen website',
@@ -221,7 +223,7 @@ export const PROJECTS = [
     stack: ['react', 'nodejs', 'express', 'postgresql', 'gemini', 'javascript'],
     live: 'https://vip007vishal.github.io/VCS_web/', repo: gh('VCS_web'),
     images: ['vcs-1', 'vcs-2'], thumb: 'vcs-thumb',
-    note: 'The live page is the project’s showcase site.'
+    note: 'The live page is the project’s showcase site. The stack above is taken from that page (it names Go and PostgreSQL); the application source is not public, so it cannot be checked independently.'
   },
   {
     id: 'crm', name: 'Recruitment Management System', kind: 'Hiring pipeline platform',
@@ -238,7 +240,7 @@ export const PROJECTS = [
     stack: ['php', 'mysql'],
     live: 'https://vip007vishal.github.io/CRM_web/', repo: gh('CRM_web'),
     images: ['crm-1', 'crm-2'], thumb: 'crm-thumb',
-    note: 'The live page is the project’s showcase site.'
+    note: 'The live page is the project’s showcase site. The stack above is taken from that page (it names Go and PostgreSQL); the application source is not public, so it cannot be checked independently.'
   },
   {
     id: 'jd365', name: 'Jeevan Dhara 365', kind: 'IoT smart-agriculture monitor',
@@ -255,7 +257,7 @@ export const PROJECTS = [
     stack: ['esp32', 'python', 'javascript'],
     live: 'https://vip007vishal.github.io/JD365_web/', repo: gh('JD365_web'),
     images: ['jd365-1', 'jd365-2'], thumb: 'jd365-thumb',
-    note: 'The live page is the project’s showcase site.'
+    note: 'The live page is the project’s showcase site. The stack above is taken from that page (it names Go and PostgreSQL); the application source is not public, so it cannot be checked independently.'
   },
   {
     id: 'docshield', name: 'DocShield / SecureDoc AI', kind: 'Document intelligence prototype',

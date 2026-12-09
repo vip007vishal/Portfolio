@@ -1,61 +1,92 @@
 import { $, $$, env, clamp, lerp, mulberry, fpsWatch, whenVisible } from './util.js';
 import { monogramPoints, drawMonogram } from './shapes.js';
+import { portraitTargets, nameTargets } from './portrait.js';
+import { lockScroll, unlockScroll } from './scroll.js';
 
 const VERT = /* glsl */ `
-uniform float uTime, uM1, uM2, uPx;
+uniform float uTime, uM1, uM2, uPx, uP, uN, uPS, uNS, uReveal, uLight, uDens;
 uniform vec3 uOff;           // monogram offset (world)
 uniform float uMono;         // monogram scale
 uniform vec3 uNet;           // network scale
+uniform vec3 uPOff, uNOff;   // portrait / name offsets (world)
 uniform vec3 uPointer;
-attribute vec3 aB, aC0, aC1;
+attribute vec3 aB, aC0, aC1, aP, aN, aCol;
 attribute vec4 aMisc;        // seed, size, kind, t
-varying float vSeed, vKind, vDepth, vE, vM2;
+varying float vSeed, vKind, vDepth, vE, vM2, vWP, vWN, vLit, vVis;
+varying vec3 vCol;
 
-vec3 morph(vec3 A, vec3 B, vec3 C, float seed, out float e1o, out float e2o) {
+/* Stages, in order: cloud -> portrait (uP) -> name (uN) -> monogram (uM1) -> network (uM2).
+   Every smoothstep below has ascending edges (edge0 < edge1); the delays are chosen so each stage reaches exactly 1
+   when its uniform reaches 1. */
+vec3 morph(vec3 A, vec3 B, vec3 C, float seed, out float e0o, out float eno, out float e1o, out float e2o) {
+  vec3 Pw = aP * vec3(uPS, uPS, uPS * 1.2) + uPOff;
+  vec3 Nw = aN * vec3(uNS, uNS, uNS) + uNOff;
+  float rad = clamp(length(aP.xy * vec2(0.9, 0.78)), 0.0, 1.0);
+  float d0 = seed * 0.45;
+  float dn = (1.0 - rad) * 0.38 + seed * 0.12;   // the outer silhouette lets go first, the face centre last
   float d1 = seed * 0.55, d2 = (1.0 - seed) * 0.5;
+  float e0 = smoothstep(d0, d0 + 0.5, uP);
+  float en = smoothstep(dn, dn + 0.5, uN);
   float e1 = smoothstep(d1, d1 + 0.45, uM1);
   float e2 = smoothstep(d2, d2 + 0.5, uM2);
   vec3 arc = vec3(sin(seed * 91.7), cos(seed * 57.3), sin(seed * 23.1)) * 1.6;
-  vec3 p = mix(A, B * vec3(uMono, uMono, uMono * 1.4) + uOff, e1) + arc * sin(e1 * 3.14159) ;
+  vec3 p = mix(A, Pw, e0) + arc * sin(e0 * 3.14159);
+  // travelling between portrait and name: sweep through depth rather than fading
+  p = mix(p, Nw, en) + vec3(arc.y * 0.7, arc.z * 0.5, (seed - 0.5) * 9.0) * sin(en * 3.14159);
+  p = mix(p, B * vec3(uMono, uMono, uMono * 1.4) + uOff, e1) + arc.zxy * sin(e1 * 3.14159);
   p = mix(p, C * uNet, e2) + arc.yzx * 1.2 * sin(e2 * 3.14159);
-  e1o = e1; e2o = e2;
+  e0o = e0; eno = en; e1o = e1; e2o = e2;
   return p;
 }
 
 void main() {
   float seed = aMisc.x, kind = aMisc.z;
   vec3 C = mix(aC0, aC1, fract(aMisc.w + uTime * 0.035 * (0.6 + seed)));
-  float e1, e2;
-  vec3 p = morph(position, aB, C, seed, e1, e2);
-  // idle life: drift in the cloud, shimmer on the monogram, float in the network
-  float cloud = 1.0 - e1, mono = e1 * (1.0 - e2), net = e2;
-  p += vec3(sin(uTime * 0.31 + seed * 40.0), cos(uTime * 0.27 + seed * 31.0), sin(uTime * 0.2 + seed * 17.0)) * (cloud * 0.35 + mono * 0.03 + net * 0.05);
-  // pointer repulsion
+  float e0, en, e1, e2;
+  vec3 p = morph(position, aB, C, seed, e0, en, e1, e2);
+  float wP = e0 * (1.0 - en) * (1.0 - e1);        // how much this particle is currently "portrait"
+  float wN = en * (1.0 - e1);                      // ...or "name"
+  float cloud = (1.0 - e0) * (1.0 - e1), mono = e1 * (1.0 - e2), net = e2;
+  p += vec3(sin(uTime * 0.31 + seed * 40.0), cos(uTime * 0.27 + seed * 31.0), sin(uTime * 0.2 + seed * 17.0)) * (cloud * 0.35 + mono * 0.03 + net * 0.05 + wN * 0.015);
+  // the portrait breathes: slow depth swell and a travelling ripple, far too small to move any feature
+  p.z += wP * (sin(uTime * 0.9 + aP.y * 3.2 + aP.x * 2.1) * 0.05 + sin(uTime * 0.45) * 0.03);
+  // pointer repulsion, softened on the portrait so the likeness is never smeared
   vec2 dir = p.xy - uPointer.xy;
   float d = length(dir);
-  float f = smoothstep(2.4, 0.0, d);
-  p.xy += normalize(dir + 1e-4) * f * f * 0.85;
+  float f = 1.0 - smoothstep(0.0, 2.4, d);
+  p.xy += normalize(dir + 1e-4) * f * f * 0.85 * (1.0 - wP * 0.9);
   vec4 mv = modelViewMatrix * vec4(p, 1.0);
   gl_Position = projectionMatrix * mv;
-  float sz = aMisc.y * (1.7 + mono * 1.1 + net * 0.5);
-  gl_PointSize = sz * uPx * (9.0 / -mv.z);
+  float big = mix(0.3, 1.0, clamp(mono + net, 0.0, 1.0));
+  float sz = aMisc.y * (1.7 + mono * 1.1 + net * 0.5) * (kind > 1.5 ? big : 1.0);
+  sz *= 1.0 + wP * 0.35 + wN * 0.2;
+  float tw = 1.0 + wP * 0.22 * sin(uTime * 2.3 + seed * 60.0);   // controlled shimmer
+  gl_PointSize = sz * tw * uPx * (9.0 / -mv.z);
   vSeed = seed; vKind = kind; vDepth = clamp((mv.z + 22.0) / 18.0, 0.0, 1.0); vE = mono; vM2 = net;
+  vWP = wP; vWN = wN; vCol = aCol;
+  // a slow lamp sweeping across the face
+  vLit = wP * (1.0 - smoothstep(0.0, 0.45, abs(aP.x * 0.8 + aP.y * 0.35 - uLight)));
+  vVis = step(seed, uReveal) * mix(uDens, 1.0, clamp(wP + wN, 0.0, 1.0));
 }`;
 
 const FRAG = /* glsl */ `
 precision mediump float;
-varying float vSeed, vKind, vDepth, vE, vM2;
+varying float vSeed, vKind, vDepth, vE, vM2, vWP, vWN, vLit, vVis;
+varying vec3 vCol;
 void main() {
   vec2 c = gl_PointCoord - 0.5;
   float d = length(c);
-  if (d > 0.5) discard;
-  float a = smoothstep(0.5, 0.05, d);
+  if (d > 0.5 || vVis <= 0.0) discard;
+  float a = 1.0 - smoothstep(0.05, 0.5, d);
   vec3 lav = vec3(0.84, 0.80, 1.0), vio = vec3(0.50, 0.32, 1.0), ember = vec3(1.0, 0.48, 0.30);
   vec3 col = mix(vio, lav, vSeed);
   if (vKind > 2.5) col = mix(col, ember, vM2);       // hubs
   else if (vKind > 1.5) col = mix(col, vec3(1.0), 0.55);  // nodes
+  col = mix(col, vCol * (1.0 + vLit * 0.9) + lav * vLit * 0.25, vWP);   // portrait: the photograph's own colour
+  col = mix(col, vec3(0.95, 0.92, 1.0), vWN * 0.85);                      // name: bone-white with a lavender cast
   a *= mix(0.55, 1.0, vDepth) * (vKind > 1.5 ? 1.0 : 0.9);
-  gl_FragColor = vec4(col * (1.0 + vE * 0.6), a);
+  a *= 1.0 + vWP * 0.45 + vWN * 1.1;   // the likeness and the name need more light than the dust around them
+  gl_FragColor = vec4(col * (1.0 + vE * 0.6), min(a, 1.0) * vVis);
 }`;
 
 const LVERT = /* glsl */ `
@@ -112,6 +143,9 @@ export function canWebGL() {
 /* Static fallback: reduced motion or no WebGL. */
 export function heroStatic(canvas, hero) {
   hero.classList.add('hero--static');
+  /* a canvas that has held a WebGL context can never return a 2d one, so always paint on a fresh element */
+  const fresh = canvas.cloneNode(false);
+  canvas.replaceWith(fresh); canvas = fresh;
   const ctx = canvas.getContext('2d');
   const paint = () => {
     const w = canvas.clientWidth, h = canvas.clientHeight, dpr = Math.min(devicePixelRatio, 2);
@@ -137,12 +171,21 @@ export function heroStatic(canvas, hero) {
   };
 }
 
-export async function initHero(canvas, hero) {
+/* opts.portrait: URL of the cut-out photograph. When given, the stages cloud -> portrait -> name are built too. */
+export async function initHero(canvas, hero, opts = {}) {
   const T = await import('../vendor/three.min.js');
   const gsap = window.gsap, ScrollTrigger = window.ScrollTrigger;
   const mobile = innerWidth < 760;
-  const N = env.lowPower ? (mobile ? 5200 : 8500) : 15000;
+  const wantIntro = !!opts.portrait;
+  /* the likeness needs density; the other stages do not, so brightness is normalised with uDens */
+  const N = wantIntro ? (env.lowPower ? (mobile ? 16000 : 22000) : 38000) : env.lowPower ? (mobile ? 5200 : 8500) : 15000;
   const r = mulberry(21);
+  const stacked = innerWidth / innerHeight < 1;
+  let portrait = null, name = null;
+  if (wantIntro) {
+    try { portrait = await portraitTargets(opts.portrait, N, 5, env.lowPower ? 384 : 512); name = await nameTargets(N, stacked); }
+    catch (err) { console.info('Portrait sequence unavailable (' + err.message + ')'); }
+  }
 
   /* take the context ourselves so a missing GPU falls back quietly, with no probe context */
   const gl = canvas.getContext('webgl2', { alpha: true, antialias: false, powerPreference: 'high-performance' }) || canvas.getContext('webgl', { alpha: true, antialias: false, powerPreference: 'high-performance' });
@@ -158,7 +201,7 @@ export async function initHero(canvas, hero) {
   /* targets */
   const net = buildNetwork();
   const NN = net.nodes.length;
-  const A = new Float32Array(N * 3), B = monogramPoints(N, 9), C0 = new Float32Array(N * 3), C1 = new Float32Array(N * 3), M = new Float32Array(N * 4);
+  const A = new Float32Array(N * 3), B = monogramPoints(N, 9), P = portrait ? portrait.pos : new Float32Array(N * 3), PC = portrait ? portrait.col : new Float32Array(N * 3), NM = name ? name.pos : new Float32Array(N * 3), C0 = new Float32Array(N * 3), C1 = new Float32Array(N * 3), M = new Float32Array(N * 4);
   const edgeParts = Math.floor((N - NN) * 0.55);
   for (let i = 0; i < N; i++) {
     // cloud: wide shell with a soft core
@@ -184,10 +227,16 @@ export async function initHero(canvas, hero) {
   geo.setAttribute('aC0', new T.BufferAttribute(C0, 3));
   geo.setAttribute('aC1', new T.BufferAttribute(C1, 3));
   geo.setAttribute('aMisc', new T.BufferAttribute(M, 4));
+  geo.setAttribute('aP', new T.BufferAttribute(P, 3));
+  geo.setAttribute('aN', new T.BufferAttribute(NM, 3));
+  geo.setAttribute('aCol', new T.BufferAttribute(PC, 3));
   geo.boundingSphere = null;
   const uni = {
     uTime: { value: 0 }, uM1: { value: 0 }, uM2: { value: 0 }, uPx: { value: dpr },
-    uOff: { value: new T.Vector3() }, uMono: { value: 3 }, uNet: { value: new T.Vector3(6, 4, 4) }, uPointer: { value: new T.Vector3(99, 99, 0) }
+    uOff: { value: new T.Vector3() }, uMono: { value: 3 }, uNet: { value: new T.Vector3(6, 4, 4) }, uPointer: { value: new T.Vector3(99, 99, 0) },
+    uP: { value: 0 }, uN: { value: 0 }, uPS: { value: 4 }, uNS: { value: 6 }, uReveal: { value: 1 }, uLight: { value: -2 },
+    uDens: { value: Math.min(1, Math.sqrt(15000 / N) * 1.05) },
+    uPOff: { value: new T.Vector3() }, uNOff: { value: new T.Vector3() }
   };
   const mat = new T.ShaderMaterial({ vertexShader: VERT, fragmentShader: FRAG, uniforms: uni, transparent: true, depthWrite: false, blending: T.AdditiveBlending });
   const points = new T.Points(geo, mat); points.frustumCulled = false;
@@ -224,6 +273,13 @@ export async function initHero(canvas, hero) {
     if (aspect > 1.15) { uni.uMono.value = Math.min(visH * 0.34, 3.6); uni.uOff.value.set(visW * 0.2, visH * 0.02, 0); }
     else { const short = H < 700; uni.uMono.value = Math.min(visW * (short ? 0.19 : 0.27), 2.4); uni.uOff.value.set(0, visH * (short ? 0.3 : 0.23), 0); }
     uni.uNet.value.set(visW * 0.45, visH * (aspect > 1.15 ? 0.4 : 0.3), 4);
+    /* portrait: as tall as the stage allows, never wider than it; nudged up on phones to leave room for the welcome line */
+    const pa = portrait ? portrait.aspect : 0.8;
+    uni.uPS.value = Math.min(visH * (aspect > 1.15 ? 0.43 : 0.36), (visW * 0.96) / (2 * pa));
+    uni.uPOff.value.set(0, aspect > 1.15 ? -visH * 0.06 : visH * 0.02, 0);
+    /* name: full width on landscape, stacked on portrait screens; sits slightly above centre, welcome line below */
+    uni.uNS.value = visW * (aspect > 1.15 ? 0.42 : 0.4);
+    uni.uNOff.value.set(0, aspect > 1.15 ? visH * 0.07 : visH * 0.12, 0);
   }
   layout();
   const ro = new ResizeObserver(layout); ro.observe(canvas);
@@ -285,20 +341,52 @@ export async function initHero(canvas, hero) {
   canvas.style.opacity = 0;
   play();
 
-  /* entrance: cloud -> monogram, then copy */
-  let started = false;
+  /* entrance (no intro): cloud -> monogram, then copy */
+  let started = false, tl = null;
   function start() {
     if (started) return; started = true;
     gsap.to(canvas, { opacity: 1, duration: 1.2, ease: 'power2.out' });
     gsap.to(uni.uM1, { value: 1, duration: 3.2, ease: 'power2.inOut', delay: 0.1 });
   }
 
+  /* The signature sequence. One particle population, five stages:
+     darkness + emergence -> my face -> breathing -> name -> monogram (then the page opens and the network follows on scroll). */
+  const welcome = $('#welcome');
+  function playIntro({ onOpen, onDone } = {}) {
+    if (started) return null; started = true;
+    lockScroll();
+    uni.uReveal.value = 0.03;
+    camera.position.z = 15.5;
+    const done = () => { welcome && welcome.classList.remove('is-on'); unlockScroll(); onDone && onDone(); };
+    tl = gsap.timeline({ onComplete: done });
+    tl.to(canvas, { opacity: 1, duration: 0.9, ease: 'power2.out' }, 0)
+      .to(uni.uReveal, { value: 1, duration: 1.6, ease: 'power1.in' }, 0.2)                    // 01 · a few particles, then more, from the dark
+      .to(uni.uP, { value: 1, duration: 2.5, ease: 'power2.inOut' }, 0.7)                      // 02 · the face gathers
+      .to(uni.uLight, { value: 2.2, duration: 2.6, ease: 'sine.inOut' }, 2.4)                  // 03 · it breathes; a lamp crosses it
+      .to(uni.uN, { value: 1, duration: 1.4, ease: 'power2.inOut' }, 3.5)                      // 04+05 · silhouette releases, particles become the name
+      .add(() => welcome && welcome.classList.add('is-on'), 4.5)                               // 06 · welcome
+      .add(() => welcome && welcome.classList.remove('is-on'), 6.0)
+      .to(uni.uM1, { value: 1, duration: 1.4, ease: 'power2.inOut' }, 5.9)                     // 07 · name -> monogram
+      .add(() => onOpen && onOpen(), 6.5);
+    gsap.to(camera.position, { z: 14, duration: 7, ease: 'sine.inOut' });
+    return tl;
+  }
+  function skip() { // jump straight to the monogram without a hard cut
+    if (!tl) return;
+    tl.kill(); tl = null;
+    welcome && welcome.classList.remove('is-on');
+    gsap.to(canvas, { opacity: 1, duration: 0.4 });
+    gsap.to(uni.uReveal, { value: 1, duration: 0.4 });
+    gsap.to(camera.position, { z: 14, duration: 1 });
+    gsap.to(uni.uM1, { value: 1, duration: 1.1, ease: 'power2.inOut', onComplete: () => { unlockScroll(); } });
+  }
+
   function dispose() {
-    pause(); stopVis(); ro.disconnect(); st.kill();
+    pause(); stopVis(); ro.disconnect(); st.kill(); if (tl) tl.kill();
     document.removeEventListener('visibilitychange', onVis);
     removeEventListener('pointermove', onMove); document.removeEventListener('pointerleave', onLeave);
     geo.dispose(); lgeo.dispose(); mat.dispose(); lmat.dispose(); renderer.dispose();
   }
   addEventListener('pagehide', dispose, { once: true });
-  return { start, dispose };
+  return { start, dispose, playIntro, skip, hasPortrait: !!portrait };
 }

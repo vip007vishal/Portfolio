@@ -30,7 +30,9 @@ export function initMotion() {
     return;
   }
 
-  /* generic fade-up reveals, batched */
+  /* generic fade-up reveals, batched. Content is hidden by CSS only from this point on. */
+  if (!gsap || !ScrollTrigger) return;
+  document.documentElement.classList.add('motion-ready');
   ScrollTrigger.batch('[data-reveal]', {
     start: 'top 88%', once: true,
     onEnter: (els) => gsap.to(els, { opacity: 1, y: 0, duration: 1.1, ease: 'power3.out', stagger: 0.09 })

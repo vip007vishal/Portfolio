@@ -16,7 +16,7 @@
 <link rel="preload" href="assets/fonts/bricolage-grotesque-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/instrument-serif-latin-400-italic.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="dist/site.css">
-<script>document.documentElement.classList.add('js');</script>
+<script>document.documentElement.classList.add('js');setTimeout(function(){var r=document.documentElement;if(!r.classList.contains('is-open'))r.classList.add('is-open','no-motion')},10000);</script>
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"Person","name":"Vishal V P","url":"https://github.com/vip007vishal","sameAs":["https://github.com/vip007vishal"],"jobTitle":"Creative engineer","alumniOf":{"@type":"CollegeOrUniversity","name":"Kamaraj College of Engineering and Technology"},"knowsAbout":["Full-stack development","Interactive 3D","Three.js","WebGL","Motion design","UI/UX design"]}
 </script>
@@ -29,9 +29,9 @@
   <div class="intro__in">
     <span class="mono intro__tag">Vishal V P</span>
     <div class="intro__bar"><i></i></div>
-    <button class="intro__skip mono" type="button" id="intro-skip">Skip intro</button>
   </div>
 </div>
+<button class="intro-skip mono" type="button" id="intro-skip" aria-label="Skip the introduction">Skip intro <span aria-hidden="true">→</span></button>
 
 <header class="bar" id="bar">
   <a class="bar__logo" href="#top" aria-label="Vishal V P, back to the top" data-cursor="Home">
@@ -85,6 +85,10 @@
       </div>
     </div>
     <p class="hero__caption mono" id="hero-caption" aria-hidden="true">Six disciplines. One graph.</p>
+    <div class="welcome" id="welcome" aria-hidden="true">
+      <p class="welcome__hello"><span>Welcome to my world.</span></p>
+      <p class="welcome__sub mono"><span>Code · Design · Motion · Creative technology</span></p>
+    </div>
     <p class="hero__scroll mono" data-hero="in" aria-hidden="true" style="--d:.9s"><i></i>Scroll</p>
     <p class="sr-only">Decorative animation: points of light gather into a V and P monogram, then spread into a network of six connected disciplines.</p>
   </div>

@@ -72,7 +72,7 @@ em { font-family: var(--f-serif); font-style: italic; font-weight: 400; letter-s
 .dot--idle { background: #8b8a94; box-shadow: 0 0 0 3px rgba(139, 138, 148, .18); }
 
 /* progressive enhancement: reveal hooks stay visible without JS */
-.js [data-reveal] { opacity: 0; transform: translateY(2.5rem); }
+.js.motion-ready [data-reveal] { opacity: 0; transform: translateY(2.5rem); } /* hidden only once the reveal system is running, so a failed script can never leave content invisible */
 .js.no-motion [data-reveal] { opacity: 1; transform: none; }
 
 @media (prefers-reduced-motion: reduce) {

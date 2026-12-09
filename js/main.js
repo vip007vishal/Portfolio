@@ -1,6 +1,7 @@
 import './icons.js'; // sets window.ICONS before anything renders
 import { $, env } from './util.js';
 import { initScroll } from './scroll.js';
+import { CONFIG } from './data.js';
 import { initUI } from './ui.js';
 import { initMotion } from './motion.js';
 import { initWork } from './work.js';
@@ -22,23 +23,41 @@ initScroll();
 if (env.reduced) root.classList.add('no-motion');
 initUI(); initFile(); initMotion();
 
-/* 2 · brief, skippable opening. The veil lifts when fonts are ready (never later than 1.5 s). The headline
-      reveal is pure CSS, keyed to html.is-open, so it never waits on JavaScript or WebGL. */
-let opened = false, heroApi = null, heroStarted = false;
-function startHero() { if (heroApi && opened && !heroStarted) { heroStarted = true; heroApi.start(); } }
+/* 2 · the opening. First visit in a session, at the top of the page, with motion allowed: the portrait sequence
+      (my photograph -> name -> monogram, all one particle population). Everything else gets the short veil.
+      Deep links, reduced motion, repeat visits in the same session and any failure skip straight to the page.
+      The headline reveal is pure CSS keyed to html.is-open, so content never waits on JavaScript or WebGL. */
+const skipBtn = $('#intro-skip');
+let opened = false, heroApi = null, heroStarted = false, introPlaying = false;
+const seen = (() => { try { return sessionStorage.getItem('vp-intro') === '1'; } catch { return false; } })();
+const forced = /[?&]intro=1/.test(location.search);
+const wantPortrait = !!CONFIG.portrait && !env.reduced && (forced || (!seen && !location.hash.slice(1) && scrollY < 40));
+if (wantPortrait) try { sessionStorage.setItem('vp-intro', '1'); } catch { /* storage blocked: the intro may replay, which is harmless */ }
+
+function startHero() { // used by the plain (no-portrait) path
+  if (heroApi && opened && !heroStarted) { heroStarted = true; heroApi.start(); }
+}
 function openSite() {
   if (opened) return; opened = true;
   intro.classList.add('is-done');
   root.classList.add('is-open');
+  skipBtn.classList.add('is-gone'); setTimeout(() => skipBtn.remove(), 700);
   setTimeout(() => intro.remove(), 900);
-  startHero(); ScrollTrigger.refresh();
+  if (!introPlaying) startHero();
+  ScrollTrigger.refresh();
 }
-$('#intro-skip').addEventListener('click', openSite);
-addEventListener('keydown', (e) => { if (e.key === 'Escape' && !opened) openSite(); });
-Promise.race([
-  Promise.all([document.fonts.ready, new Promise((r) => setTimeout(r, env.reduced ? 0 : 400))]),
-  new Promise((r) => setTimeout(r, 1500))
-]).then(openSite);
+skipBtn.addEventListener('click', () => { if (introPlaying && heroApi) { introPlaying = false; heroApi.skip(); } openSite(); });
+addEventListener('keydown', (e) => { if (e.key === 'Escape' && !opened) skipBtn.click(); });
+
+if (wantPortrait) {
+  root.classList.add('is-intro');
+  setTimeout(() => { if (!opened && !introPlaying) openSite(); }, 6000); // safety net: never trap a visitor behind a stalled load
+} else {
+  Promise.race([
+    Promise.all([document.fonts.ready, new Promise((r) => setTimeout(r, env.reduced ? 0 : 400))]),
+    new Promise((r) => setTimeout(r, 1500))
+  ]).then(openSite);
+}
 
 /* 3 · the rest of the page initialises in idle time, one module per task, after first paint */
 const tasks = [initWork, initArchive, initTech, initCraft, initProcess, initLab, initContact];
@@ -58,14 +77,25 @@ const canvas = $('#hero-canvas'), hero = $('#top');
 async function bootHero() {
   try {
     if (env.reduced) { root.classList.add('no-webgl'); heroApi = heroStatic(canvas, hero); }
-    else heroApi = await initHero(canvas, hero);
+    else heroApi = await initHero(canvas, hero, wantPortrait ? { portrait: CONFIG.portrait } : {});
   } catch (err) {
     console.info('Hero is showing static art (' + (err && err.message) + ')');
     root.classList.add('no-webgl'); heroApi = heroStatic(canvas, hero);
   }
-  startHero();
+  if (wantPortrait && heroApi.playIntro && heroApi.hasPortrait) {
+    intro.classList.add('is-done'); // the veil lifts onto the dark stage; the sequence begins
+    introPlaying = true;
+    heroApi.playIntro({
+      onOpen: () => { heroStarted = true; openSite(); },
+      onDone: () => { introPlaying = false; }
+    });
+  } else {
+    if (wantPortrait) { introPlaying = false; }
+    openSite(); startHero();
+  }
 }
-(document.readyState === 'complete' ? Promise.resolve() : new Promise((r) => addEventListener('load', r, { once: true }))).then(() => idle(bootHero, 1200));
+const ready = document.readyState === 'complete' ? Promise.resolve() : new Promise((r) => addEventListener('load', r, { once: true }));
+if (wantPortrait) bootHero(); else ready.then(() => idle(bootHero, 1200));
 
 /* 5 · keep ScrollTrigger honest once images and fonts settle */
 document.fonts.ready.then(() => ScrollTrigger.refresh());
