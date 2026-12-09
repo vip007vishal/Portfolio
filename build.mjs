@@ -4,10 +4,10 @@
 import { build } from 'esbuild';
 
 await build({
-  entryPoints: ['js/main.js'],
-  outfile: 'dist/app.js',
-  bundle: true, minify: true, format: 'esm', target: 'es2020', sourcemap: true, legalComments: 'none',
-  external: ['../vendor/three.min.js']
+  entryPoints: { app: 'js/main.js' },
+  outdir: 'dist', chunkNames: 'chunk-[hash]',
+  bundle: true, splitting: true, minify: true, format: 'esm', target: 'es2020', sourcemap: true, legalComments: 'none',
+  external: ['../vendor/three.min.js', '../vendor/three.bench.min.js']
 });
 
 await build({

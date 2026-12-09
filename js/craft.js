@@ -1,35 +1,87 @@
 import { DISCIPLINES, PROCESS } from './data.js';
-import { $, $$, esc, byId, env, clamp } from './util.js';
-import { openProject } from './file.js';
+import { $, $$, esc, byId, env } from './util.js';
 
-const T = (x, y, s, a = 'middle') => `<text x="${x}" y="${y}" fill="#d6ccff" font-family="JetBrains Mono,monospace" font-size="${s}" text-anchor="${a}" letter-spacing="1.5">`;
-const VIZ = {
-  fullstack: `<svg viewBox="0 0 400 300" fill="none" stroke="#d6ccff" stroke-width="1.4" role="img" aria-label="Interface, API and database layers connected by data flow"><rect x="120" y="28" width="160" height="52"/><rect x="120" y="124" width="160" height="52"/><rect x="120" y="220" width="160" height="52"/><path class="vz-flow" d="M200 80V124M200 176V220" stroke="#ff7a4d" stroke-width="2"/>${T(200, 59, 11)}INTERFACE</text>${T(200, 155, 11)}API</text>${T(200, 251, 11)}DATABASE</text><path d="M280 54H320M280 150H320M280 246H320" opacity=".4"/>${T(326, 58, 9, 'start')}REACT</text>${T(326, 154, 9, 'start')}GO·NODE</text>${T(326, 250, 9, 'start')}SQL</text></svg>`,
-  frontend: `<svg viewBox="0 0 400 300" fill="none" stroke="#d6ccff" stroke-width="1.4" role="img" aria-label="A browser layout with a highlighted block"><rect x="40" y="30" width="320" height="240"/><path d="M40 60H360"/><circle cx="58" cy="45" r="3"/><circle cx="72" cy="45" r="3"/><rect x="62" y="84" width="150" height="14" fill="#d6ccff" stroke="none"/><rect x="62" y="108" width="100" height="14" fill="#d6ccff" stroke="none" opacity=".5"/><rect x="238" y="84" width="102" height="100" class="vz-pulse" fill="#7c4dff" stroke="none"/><rect x="62" y="150" width="150" height="34" opacity=".5"/><path d="M62 210H340M62 232H280M62 254H320" opacity=".3"/></svg>`,
-  threed: `<svg viewBox="0 0 400 300" fill="none" stroke="#d6ccff" stroke-width="1.4" role="img" aria-label="A rotating wireframe cube"><g class="vz-spin" style="transform-origin:200px 150px"><polygon points="200,50 286,100 286,200 200,250 114,200 114,100"/><path d="M200 150V250M200 150L114 100M200 150L286 100" /><path d="M200 50 286 100 200 150 114 100Z" fill="#7c4dff" fill-opacity=".25" stroke="none"/></g><circle cx="200" cy="150" r="118" opacity=".18" stroke-dasharray="3 6"/></svg>`,
-  uiux: `<svg viewBox="0 0 400 300" fill="none" stroke="#d6ccff" stroke-width="1.4" role="img" aria-label="Three wireframe screens linked by a user flow"><rect x="24" y="60" width="96" height="180"/><rect x="152" y="60" width="96" height="180"/><rect x="280" y="60" width="96" height="180"/><path d="M36 86h50M36 104h72M36 150h72v40H36zM164 86h72M164 110v60h72v-60zM292 86h72M292 104h40M292 190h72v28h-72z" opacity=".55"/><path class="vz-flow" d="M120 150H152M248 150H280" stroke="#ff7a4d" stroke-width="2"/><rect x="288" y="186" width="80" height="36" stroke="#ff7a4d" stroke-width="2" class="vz-pulse"/></svg>`,
-  visual: `<svg viewBox="0 0 400 300" fill="none" role="img" aria-label="A type specimen with a colour palette"><path d="M30 80H370M30 150H370M30 220H370" stroke="#d6ccff" stroke-opacity=".18"/><text x="40" y="215" fill="#ece8df" font-family="Instrument Serif,serif" font-style="italic" font-size="170">Aa</text><rect x="250" y="40" width="30" height="30" fill="#7c4dff"/><rect x="286" y="40" width="30" height="30" fill="#d6ccff"/><rect x="322" y="40" width="30" height="30" fill="#ece8df"/><rect x="250" y="76" width="30" height="30" fill="#ff7a4d"/>${T(250, 250, 9, 'start')}TYPE · COLOUR · GRID</text></svg>`,
-  cgi: `<svg viewBox="0 0 400 300" fill="none" role="img" aria-label="Four render passes: beauty, depth, ambient occlusion and mask"><defs><radialGradient id="b1"><stop offset="0" stop-color="#d6ccff"/><stop offset="1" stop-color="#1d1930"/></radialGradient><linearGradient id="b2"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#000"/></linearGradient><radialGradient id="b3"><stop offset="0" stop-color="#888"/><stop offset="1" stop-color="#222"/></radialGradient></defs><rect x="30" y="30" width="165" height="115" fill="url(#b1)"/><rect x="205" y="30" width="165" height="115" fill="url(#b2)"/><rect x="30" y="155" width="165" height="115" fill="url(#b3)"/><rect x="205" y="155" width="165" height="115" fill="#000"/><circle cx="287" cy="212" r="38" fill="#fff"/>${T(38, 48, 9, 'start')}BEAUTY</text>${T(213, 48, 9, 'start')}DEPTH</text>${T(38, 173, 9, 'start')}AO</text>${T(213, 173, 9, 'start')}MASK</text><rect x="30" y="30" width="165" height="3" fill="#ff7a4d" class="vz-pulse"/></svg>`,
-  motion: `<svg viewBox="0 0 400 300" fill="none" stroke="#d6ccff" stroke-width="1.4" role="img" aria-label="An easing curve with a point travelling along it"><path d="M40 40V260H360" opacity=".4"/><path d="M40 230 C120 230 120 70 200 70 S280 70 360 70" stroke="#d6ccff" stroke-width="2"/><circle class="vz-dot" r="8" fill="#ff7a4d" stroke="none"/><path d="M40 70H360" opacity=".15" stroke-dasharray="3 6"/>${T(364, 285, 9, 'end')}TIME →</text></svg>`,
-  video: `<svg viewBox="0 0 400 300" fill="none" stroke="#d6ccff" stroke-width="1.4" role="img" aria-label="A video editing timeline with a moving playhead"><rect x="40" y="70" width="90" height="36" fill="#7c4dff" fill-opacity=".5"/><rect x="136" y="70" width="140" height="36" fill="#7c4dff" fill-opacity=".3"/><rect x="282" y="70" width="78" height="36" fill="#7c4dff" fill-opacity=".5"/><rect x="40" y="116" width="170" height="30" opacity=".6"/><rect x="216" y="116" width="144" height="30" opacity=".6"/><rect x="40" y="168" width="320" height="30" opacity=".35"/><path d="M40 168c20-14 20 14 40 0s20-14 40 0 20 14 40 0 20-14 40 0 20 14 40 0 20-14 40 0 20 14 40 0" stroke="#ff7a4d"/><path d="M40 50H360" opacity=".4"/><g class="vz-play"><path d="M50 40V240" stroke="#ff7a4d" stroke-width="2"/><path d="M44 40h12l-6 10z" fill="#ff7a4d" stroke="none"/></g></svg>`,
-  photo: `<svg viewBox="0 0 400 300" fill="none" role="img" aria-label="A histogram and a tone curve"><g fill="#d6ccff" opacity=".8"><rect class="vz-bar" x="40" y="180" width="14" height="80"/><rect class="vz-bar" x="60" y="140" width="14" height="120" style="animation-delay:-.4s"/><rect class="vz-bar" x="80" y="100" width="14" height="160" style="animation-delay:-.8s"/><rect class="vz-bar" x="100" y="70" width="14" height="190" style="animation-delay:-1.2s"/><rect class="vz-bar" x="120" y="110" width="14" height="150" style="animation-delay:-1.6s"/><rect class="vz-bar" x="140" y="150" width="14" height="110" style="animation-delay:-2s"/><rect class="vz-bar" x="160" y="190" width="14" height="70" style="animation-delay:-.2s"/><rect class="vz-bar" x="180" y="210" width="14" height="50" style="animation-delay:-.6s"/></g><path d="M40 260H190" stroke="#d6ccff" opacity=".5"/><rect x="230" y="60" width="130" height="200" stroke="#d6ccff" opacity=".4"/><path d="M230 260C270 240 290 90 360 60" stroke="#ff7a4d" stroke-width="2"/><circle cx="296" cy="150" r="6" fill="#ff7a4d"/></svg>`
+/* the nine demonstrations are separate chunks, fetched only when a visitor reaches the section */
+const LOAD = { fullstack: () => import('./demos-a.js'), frontend: () => import('./demos-a.js'), uiux: () => import('./demos-a.js'), visual: () => import('./demos-a.js'), motion: () => import('./demos-b.js'), video: () => import('./demos-b.js'), photo: () => import('./demos-b.js'), threed: () => import('./demos-3d.js'), cgi: () => import('./demos-3d.js') };
+/* honest one-line description of what each demonstration is */
+const NOTE = {
+  fullstack: 'A local simulation of the request path. Nothing is sent over the network.',
+  frontend: 'Live HTML and CSS: container queries rearrange the page as the width changes.',
+  threed: 'A procedural sculpture modelled in code, rendered live. Not a project asset.',
+  uiux: 'A clickable prototype with sample data. It is not connected to a real system.',
+  visual: 'Set in this site’s own typefaces. Every control changes the layout live.',
+  cgi: 'Passes rendered live from a procedural scene; the composite is built from them.',
+  motion: 'Playback is driven by GSAP, and the curve shown is the easing actually applied.',
+  video: 'An image-based edit: no video footage is used. Trim, scrub and toggle tracks.',
+  photo: 'Live grading on a project screenshot, with a before / after divider.'
 };
+const DEPTH = new Set(['threed', 'cgi']); // these two enter with a camera-like move, the rest with a wipe
+const fallbackSvg = '<svg viewBox="0 0 400 300" fill="none" stroke="#d6ccff" stroke-width="1.4" role="img" aria-label="Wireframe sculpture (3D unavailable on this device)"><polygon points="200,50 286,100 286,200 200,250 114,200 114,100"/><path d="M200 150V250M200 150L114 100M200 150L286 100"/></svg>';
 
 export function initCraft() {
+  const { gsap } = window;
   const list = $('#craft-list'), stage = $('#craft-stage');
-  list.innerHTML = DISCIPLINES.map((d, i) => `<li><button class="craft__btn" type="button" data-d="${d.id}" aria-current="${i === 0}"><span class="mono">${d.n}</span><span>${esc(d.title)}</span></button></li>`).join('');
-  const btns = $$('.craft__btn', list);
-  function show(id, anim = true) {
-    const d = DISCIPLINES.find((x) => x.id === id);
+  list.innerHTML = DISCIPLINES.map((d, i) => `<li data-li="${d.id}"><button class="craft__btn" type="button" data-d="${d.id}" aria-current="${i === 0}" aria-controls="craft-stage"><span class="mono">${d.n}</span><span>${esc(d.title)}</span></button></li>`).join('');
+  stage.innerHTML = `<header class="cs__head"><p class="mono cs__idx" id="cs-idx"></p><p class="cs__body" id="cs-body"></p></header>
+    <div class="cs__demo" id="craft-demo" aria-busy="false"></div>
+    <p class="cs__note mono" id="cs-note"></p>
+    <div class="cs__proof" id="cs-proof"></div>`;
+  stage.removeAttribute('aria-live');
+  const host = $('#craft-demo'), btns = $$('.craft__btn', list);
+  let demo = null, token = 0, visible = false, current = null, started = false;
+
+  const setCopy = (d) => {
+    $('#cs-idx').textContent = `${d.n} / 09 · ${d.title}`;
+    $('#cs-body').textContent = d.body;
+    $('#cs-note').textContent = NOTE[d.id];
+    $('#cs-proof').innerHTML = `<span class="mono">Seen in</span>${d.proof.map((p) => `<button type="button" data-open="${p}">${esc(byId(p).name)}</button>`).join('')}`;
+  };
+  const place = () => { /* phones: the stage opens inside the chosen row, like an accordion */
+    const narrow = matchMedia('(max-width: 900px)').matches, li = list.querySelector(`[data-li="${current}"]`);
+    if (narrow && li) li.appendChild(stage); else if (stage.parentElement !== $('.craft__grid')) $('.craft__grid').appendChild(stage);
+  };
+  async function show(id, first = false) {
+    if (id === current && demo) return;
+    const my = ++token, d = DISCIPLINES.find((x) => x.id === id);
+    current = id;
     btns.forEach((b) => b.setAttribute('aria-current', String(b.dataset.d === id)));
-    stage.innerHTML = `<div class="cs__viz ${anim ? 'cs__swap' : ''}">${VIZ[id]}</div>
-      <p class="cs__body ${anim ? 'cs__swap' : ''}">${esc(d.body)}</p>
-      <div class="cs__proof"><span class="mono">Seen in</span>${d.proof.map((p) => `<button type="button" data-open="${p}">${esc(byId(p).name)}</button>`).join('')}</div>`;
+    setCopy(d); place();
+    const animate = !first && !env.reduced && demo;
+    host.setAttribute('aria-busy', 'true');
+    if (animate) await gsap.to(host, { opacity: 0, y: 14, duration: 0.2, ease: 'power2.in' });
+    if (my !== token) return;
+    if (demo) { demo.destroy(); demo = null; }
+    host.innerHTML = '';
+    let next = null;
+    try { next = await (await LOAD[id]())[id](host); }
+    catch (err) {
+      console.info('Demonstration unavailable (' + err.message + ')');
+      host.innerHTML = `<div class="d d-fallback">${fallbackSvg}<p class="mono">This demonstration needs WebGL, which is not available here.</p></div>`;
+    }
+    if (my !== token) { next && next.destroy(); return; }
+    demo = next; host.setAttribute('aria-busy', 'false');
+    if (!env.reduced && !first) {
+      if (DEPTH.has(id)) gsap.fromTo(host, { opacity: 0, scale: 0.93, rotationX: 9, transformPerspective: 900, y: 0 }, { opacity: 1, scale: 1, rotationX: 0, duration: 0.7, ease: 'expo.out', clearProps: 'transform' });
+      else gsap.fromTo(host, { opacity: 0, y: 14, clipPath: 'inset(0 0 100% 0)' }, { opacity: 1, y: 0, clipPath: 'inset(0 0 0% 0)', duration: 0.6, ease: 'power3.out', clearProps: 'clipPath,transform' });
+    } else gsap.set(host, { opacity: 1, y: 0 });
+    if (demo && visible && !document.hidden) demo.start();
   }
-  show(DISCIPLINES[0].id, false);
   list.addEventListener('click', (e) => { const b = e.target.closest('.craft__btn'); if (b) show(b.dataset.d); });
-  if (env.fine) list.addEventListener('pointerover', (e) => { const b = e.target.closest('.craft__btn'); if (b && b.getAttribute('aria-current') !== 'true') show(b.dataset.d); });
-  list.addEventListener('focusin', (e) => { const b = e.target.closest('.craft__btn'); if (b && b.getAttribute('aria-current') !== 'true') show(b.dataset.d); });
+  list.addEventListener('keydown', (e) => {
+    const i = btns.indexOf(document.activeElement), d = e.key === 'ArrowDown' ? 1 : e.key === 'ArrowUp' ? -1 : 0;
+    if (i >= 0 && d) { e.preventDefault(); btns[(i + d + btns.length) % btns.length].focus(); }
+  });
+  matchMedia('(max-width: 900px)').addEventListener('change', place);
+
+  /* build the first demonstration only when the section is near, and run only the visible one */
+  const io = new IntersectionObserver(([en]) => {
+    visible = en.isIntersecting;
+    if (visible && !started) { started = true; show(DISCIPLINES[0].id, true); }
+    else if (demo) (visible && !document.hidden ? demo.start() : demo.stop());
+  }, { rootMargin: '200px 0px' });
+  io.observe(host);
+  document.addEventListener('visibilitychange', () => { if (demo) (document.hidden || !visible ? demo.stop() : demo.start()); });
+  setCopy(DISCIPLINES[0]); current = DISCIPLINES[0].id;
 }
 
 export function initProcess() {

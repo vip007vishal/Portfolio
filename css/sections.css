@@ -30,7 +30,7 @@
 
 /* =================== SELECTED WORK =================== */
 .work { position: relative; background: var(--ink-1); }
-.work__pin { position: relative; height: 100svh; min-height: 620px; display: grid; grid-template-rows: auto 1fr auto; padding-top: calc(var(--bar-h) + .4rem); overflow: hidden; }
+.work__pin { position: relative; height: 100svh; min-height: 620px; display: grid; grid-template-rows: auto 1fr auto; grid-template-columns: minmax(0, 1fr); padding-top: calc(var(--bar-h) + .4rem); overflow: hidden; }
 .work__head { padding: 0 var(--pad); display: flex; align-items: baseline; justify-content: space-between; gap: 2rem; }
 .work__title { font-size: clamp(1.5rem, 2.6vw, 2.8rem); letter-spacing: -.04em; line-height: 1; font-weight: 600; text-align: right; }
 .work__title em { color: var(--violet-hi); }
@@ -50,8 +50,10 @@
 .wp__num { position: absolute; font-weight: 700; letter-spacing: -.06em; line-height: .8; font-size: clamp(9rem, 26vh, 20rem); color: transparent; -webkit-text-stroke: 1px color-mix(in srgb, var(--accent) 55%, transparent); pointer-events: none; user-select: none; }
 .wp__img { position: absolute; overflow: hidden; background: var(--ink-2); cursor: pointer; clip-path: inset(0); }
 .wp__img img { position: absolute; inset: 0 -6%; width: 112%; height: 100%; object-fit: cover; object-position: top left; will-change: transform; }
-.wp__img img + img { clip-path: inset(0 0 100% 0); transition: clip-path .8s var(--ease-io); }
-.wp__img:hover img + img, .wp__img:focus-within img + img { clip-path: inset(0); }
+.wp__img img.i2 { opacity: 0; }
+.wp__img[data-view="1"] img.i1 { opacity: 0; }
+.wp__img[data-view="1"] img.i2 { opacity: 1; }
+.wp__img.fade img { transition: opacity .6s var(--ease-io); }
 .wp__img::after { content: ''; position: absolute; inset: 0; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .08); pointer-events: none; }
 .wp__txt { position: absolute; z-index: 2; display: grid; gap: .9rem; }
 .wp__title { font-size: clamp(2.6rem, 7.2vw, 8.4rem); line-height: .88; letter-spacing: -.055em; font-weight: 600; }
@@ -199,30 +201,8 @@
 .craft__btn span:last-child { font-size: clamp(1.7rem, 3.8vw, 4rem); letter-spacing: -.045em; font-weight: 600; line-height: 1.05; }
 .craft__btn:hover, .craft__btn[aria-current="true"] { color: var(--tx); padding-left: 1rem; }
 .craft__btn[aria-current="true"] span:last-child { color: var(--lav); }
-.craft__stage { position: sticky; top: 14vh; display: grid; gap: 1.5rem; min-height: 28rem; }
-.cs__viz { aspect-ratio: 4 / 3; border: 1px solid var(--ink-line); background: var(--ink-2); display: grid; place-items: center; overflow: hidden; position: relative; }
-.cs__viz svg { width: 100%; height: 100%; }
-.cs__body { color: var(--tx-dim); max-width: 44ch; }
-.cs__proof { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
-.cs__proof .mono { color: var(--tx-faint); margin-right: .5rem; }
-.cs__proof button { padding: .35rem .8rem; border: 1px solid var(--ink-line); border-radius: 99px; font-size: .82rem; transition: background .3s, color .3s; }
-.cs__proof button:hover { background: var(--lav); color: var(--ink-0); }
-.cs__swap { animation: swap .6s var(--ease-out); }
-@keyframes swap { from { opacity: 0; transform: translateY(1rem); } }
 /* viz animation hooks */
-.vz-flow { stroke-dasharray: 6 8; animation: flow 1.2s linear infinite; }
-@keyframes flow { to { stroke-dashoffset: -28; } }
-.vz-spin { transform-origin: 200px 150px; animation: spin 14s linear infinite; }
-@keyframes spin { to { transform: rotate(360deg); } }
-.vz-play { animation: play 5s linear infinite; }
-@keyframes play { from { transform: translateX(0); } to { transform: translateX(300px); } }
-.vz-dot { offset-path: path('M40 230 C120 230 120 70 200 70 S280 70 360 70'); animation: ride 3.2s var(--ease-io) infinite alternate; }
-@keyframes ride { from { offset-distance: 0%; } to { offset-distance: 100%; } }
-.vz-pulse { animation: pulse 2.4s ease-in-out infinite; transform-origin: center; transform-box: fill-box; }
-@keyframes pulse { 50% { opacity: .35; } }
-.vz-bar { transform-origin: bottom; transform-box: fill-box; animation: bar 2.6s ease-in-out infinite alternate; }
-@keyframes bar { from { transform: scaleY(.55); } }
-@media (max-width: 900px) { .craft__grid { grid-template-columns: 1fr; } .craft__stage { position: relative; top: 0; order: -1; min-height: 0; } .cs__viz { aspect-ratio: 16 / 9; } }
+@media (max-width: 900px) { .craft__grid { grid-template-columns: 1fr; } }
 
 /* =================== ABOUT =================== */
 .about__grid { display: grid; grid-template-columns: 5fr 7fr; gap: clamp(2rem, 6vw, 8rem); }
@@ -316,3 +296,56 @@ html.is-intro:not(.is-open) .hero__lede { opacity: 0; }
 .welcome.is-on .welcome__sub > span { transition-delay: .18s; }
 .welcome:not(.is-on) p > span { transition-duration: .5s; transform: translateY(-115%); }
 @media (max-width: 760px) { .welcome { top: 70%; } .welcome__sub { letter-spacing: .14em; font-size: .62rem; } }
+
+/* ---- selected work: exhibition atmosphere, active state, per-project decoration ---- */
+@property --glow { syntax: '<color>'; inherits: true; initial-value: #7c4dff; }
+.work__pin { --glow: #7c4dff; transition: --glow 1.2s var(--ease-io); }
+.work__pin::before { content: ''; position: absolute; inset: 0; z-index: 0; pointer-events: none; background: radial-gradient(60% 55% at 70% 62%, color-mix(in srgb, var(--glow) 22%, transparent), transparent 70%), radial-gradient(40% 40% at 8% 100%, color-mix(in srgb, var(--glow) 12%, transparent), transparent 70%); }
+.work__head, .work__viewport, .work__ui { position: relative; z-index: 1; }
+.work__title .ln { display: inline-block; overflow: hidden; padding-bottom: .08em; vertical-align: top; }
+.work__title .ln > span { display: inline-block; }
+.work__now { margin-left: 1.2rem; color: var(--tx-dim); }
+.work__now::before { content: '— '; color: var(--tx-faint); }
+.work__bar { background: linear-gradient(to right, var(--ink-line) 1px, transparent 1px) 0 0 / calc(100% / 6) 100%, var(--ink-line); background-blend-mode: normal; }
+.work__bar i { height: 3px; top: -1px; bottom: auto; }
+.wp { transition: opacity .8s var(--ease-io); }
+.work:not(.work--rail) .wp:not(.is-active) { opacity: .5; }
+.wp__alt { position: absolute; z-index: 5; display: inline-flex; align-items: center; gap: .6rem; padding: .55rem .9rem; min-height: 44px; color: var(--tx); background: rgba(12, 10, 19, .72); border: 1px solid color-mix(in srgb, var(--accent) 60%, transparent); transition: background .3s, color .3s; }
+.wp__alt i { width: .5rem; height: .5rem; background: var(--accent); }
+.wp__alt:hover, .wp__alt:focus-visible { background: var(--accent); color: var(--ink-0); }
+.wp__alt:hover i { background: var(--ink-0); }
+.wp__alt[aria-busy="true"] { opacity: .6; pointer-events: none; }
+.wp__fig { position: absolute; z-index: 3; color: color-mix(in srgb, var(--accent) 80%, white); font-size: .62rem; letter-spacing: .2em; pointer-events: none; }
+.wp[data-l="a"] .wp__alt { right: 1rem; bottom: calc(3% + 1rem); }
+.wp[data-l="a"] .wp__fig { right: 1rem; top: 17%; }
+.wp[data-l="b"] .wp__alt { left: 1rem; bottom: 1rem; }
+.wp[data-l="c"] .wp__alt { left: 1rem; top: calc(62% - 3.4rem); }
+.wp[data-l="c"] .wp__fig { left: 1rem; top: 1rem; }
+.wp[data-l="d"] .wp__alt { right: calc(4% + 1rem); bottom: 1rem; }
+.wp[data-l="f"] .wp__alt { left: calc(8% + 1rem); bottom: calc(26% + 1rem); }
+.wp[data-l="f"] .wp__fig { left: 8%; top: calc(74% + .8rem); }
+/* BMW: a light sweep crosses the picture each time the scene is reached, with measurement ticks along its base */
+.wp[data-l="a"] .wp__img::before { content: ''; position: absolute; z-index: 3; left: 0; right: 0; bottom: 0; height: 14px; background: repeating-linear-gradient(90deg, rgba(255, 255, 255, .35) 0 1px, transparent 1px 24px); pointer-events: none; opacity: .5; }
+.wp[data-l="a"].is-active .wp__img::after { background: linear-gradient(100deg, transparent 38%, rgba(255, 255, 255, .13) 50%, transparent 62%) -120% 0 / 220% 100% no-repeat; animation: sweep 2.6s var(--ease-io) .3s 1 both; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .08); }
+@keyframes sweep { to { background-position: 160% 0; } }
+/* PIXTRUCT: an isometric construction grid behind the scene */
+.wp[data-l="c"] .wp__in::before { content: ''; position: absolute; inset: -4% -3% 30% -3%; pointer-events: none; opacity: .5; background: repeating-linear-gradient(30deg, color-mix(in srgb, var(--accent) 22%, transparent) 0 1px, transparent 1px 38px), repeating-linear-gradient(150deg, color-mix(in srgb, var(--accent) 22%, transparent) 0 1px, transparent 1px 38px); -webkit-mask-image: radial-gradient(70% 80% at 50% 40%, #000, transparent 78%); mask-image: radial-gradient(70% 80% at 50% 40%, #000, transparent 78%); }
+/* AutoSphere: archive specification column */
+.wp__spec { display: flex; gap: 1.6rem; flex-wrap: wrap; margin: .2rem 0; padding: .8rem 0; border-block: 1px solid var(--ink-line); }
+.wp__spec dt { color: var(--tx-faint); font-size: .62rem; letter-spacing: .18em; text-transform: uppercase; }
+.wp__spec dd { color: var(--accent); font-size: clamp(1.6rem, 2.6vw, 2.6rem); letter-spacing: -.04em; font-family: var(--f-display); font-weight: 600; margin: .1rem 0 0; }
+/* Smart Exam Planner: data paths between the two interface layers */
+.wp__paths { position: absolute; z-index: 1; left: 20%; right: 38%; top: 24%; height: 52%; width: auto; overflow: visible; pointer-events: none; }
+.wp__paths path { fill: none; stroke: var(--accent); stroke-width: .35; stroke-dasharray: 1.6 2.4; opacity: .7; animation: flow2 3s linear infinite; vector-effect: non-scaling-stroke; stroke-width: 1.2; }
+.wp__paths .p2 { animation-duration: 4.2s; opacity: .4; }
+@keyframes flow2 { to { stroke-dashoffset: -16; } }
+.wp__flow { position: absolute; z-index: 3; left: 0; top: 80%; display: flex; gap: 1.6rem; color: var(--tx-dim); font-size: .66rem; letter-spacing: .18em; text-transform: uppercase; }
+.wp__flow li::before { content: ''; display: inline-block; width: .45rem; height: .45rem; margin-right: .5rem; background: var(--accent); }
+.wp__flow li:not(:last-child)::after { content: '→'; margin-left: 1.6rem; color: var(--tx-faint); }
+.wp[data-l="e"] .wp__img--1 { z-index: 1; }
+/* Morrow: film perforations along the picture */
+.wp[data-l="f"] .wp__img::before { content: ''; position: absolute; z-index: 3; inset: 0 auto 0 0; width: 14px; background: repeating-linear-gradient(0deg, rgba(12, 10, 19, .85) 0 10px, transparent 10px 22px); pointer-events: none; }
+@media (prefers-reduced-motion: reduce) { .wp[data-l="a"].is-active .wp__img::after { animation: none; } .wp__paths path { animation: none; } }
+.work--rail .wp__alt { right: .8rem; left: auto; bottom: .8rem; top: auto; }
+.work--rail .wp__fig { display: none; }
+.work--rail .wp { opacity: 1; }
