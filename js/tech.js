@@ -86,15 +86,20 @@ export function initTech() {
     edges.forEach(([a, b]) => {
       const A = P(a), B = P(b);
       let al = 0.05 + 0.04 * ((A.z + B.z + 2) / 4);
-      let col = '154,120,255';
+      let col = '154,120,255', hi = false;
       if (rel) {
         const on = rel.set.has(a) && rel.set.has(b) && (a === rel.n || b === rel.n);
-        al = on ? 0.75 : 0.015; if (on) col = '255,170,130';
-      } else if (hover && (a === hover || b === hover)) { al = 0.6; col = '255,170,130'; }
+        al = on ? 0.75 : 0.015; if (on) { col = '255,170,130'; hi = true; }
+      } else if (hover && (a === hover || b === hover)) { al = 0.6; col = '255,170,130'; hi = true; }
       ctx.strokeStyle = `rgba(${col},${al})`;
       ctx.beginPath(); ctx.moveTo(A.x, A.y);
       const mx = (A.x + B.x) / 2, my = (A.y + B.y) / 2 - 18 * Math.min(A.s, B.s);
       ctx.quadraticCurveTo(mx, my, B.x, B.y); ctx.stroke();
+      if (hi && !env.reduced) { /* an energy pulse travels the highlighted connection */
+        const t = ((performance.now() / 1700) + (a.i * 0.37 + b.i * 0.21)) % 1, u = 1 - t;
+        const px = u * u * A.x + 2 * u * t * mx + t * t * B.x, py = u * u * A.y + 2 * u * t * my + t * t * B.y;
+        ctx.fillStyle = '#ffd2bf'; ctx.shadowColor = '#ff7a4d'; ctx.shadowBlur = 8; ctx.beginPath(); ctx.arc(px, py, 2.2 * Math.min(A.s, B.s), 0, 7); ctx.fill(); ctx.shadowBlur = 0;
+      }
     });
     /* nodes, far to near */
     const order = proj.slice().sort((a, b) => a.z - b.z);

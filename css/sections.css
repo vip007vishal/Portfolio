@@ -24,6 +24,9 @@
 .manifesto__text { margin: 2.2rem 0 4rem; font-size: clamp(1.7rem, 4.1vw, 4.3rem); line-height: 1.08; letter-spacing: -.035em; font-weight: 500; max-width: 24ch; max-width: 30em; }
 .manifesto__text .w { color: rgba(236, 232, 223, .42); transition: color .2s; }
 .manifesto__text .w.is-on { color: var(--tx); }
+.manifesto__text .w.k { font-family: var(--f-serif); font-style: italic; font-weight: 400; letter-spacing: -.01em; font-size: 1.08em; }
+.manifesto__text .w.k.is-on { color: var(--lav); }
+.manifesto__text .w.is-cur { color: #fff; text-shadow: 0 0 .6em rgba(154, 120, 255, .85); }
 .manifesto__facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); gap: 1.5rem 3rem; border-top: 1px solid var(--ink-line); padding-top: 2rem; margin: 0; }
 .manifesto__facts dt { color: var(--tx-faint); margin-bottom: .4rem; }
 .manifesto__facts dd { margin: 0; color: var(--tx); font-size: 1.02rem; line-height: 1.35; }
@@ -349,3 +352,20 @@ html.is-intro:not(.is-open) .hero__lede { opacity: 0; }
 .work--rail .wp__alt { right: .8rem; left: auto; bottom: .8rem; top: auto; }
 .work--rail .wp__fig { display: none; }
 .work--rail .wp { opacity: 1; }
+
+/* about: the portrait, on a violet-lit panel, revealed by a rising mask */
+.about__fig { position: relative; margin: 1.2rem 0 0; max-width: 26rem; }
+.about__frame { position: relative; aspect-ratio: 4 / 5; overflow: hidden; background: radial-gradient(70% 55% at 50% 38%, #5b30d9 0%, #1d1930 55%, #0c0a13 100%); }
+.about__frame img { position: absolute; left: 0; bottom: -6%; width: 100%; height: auto; transform-origin: 50% 80%; will-change: transform; }
+.about__fig figcaption { margin-top: .7rem; color: var(--tx-dark-dim); font-size: .68rem; letter-spacing: .14em; text-transform: uppercase; }
+.about__tags { position: absolute; inset: 0 0 1.9rem 0; pointer-events: none; }
+.about__tags li { position: absolute; left: calc(100% + .9rem); top: var(--y); display: flex; align-items: center; gap: .6rem; white-space: nowrap; color: var(--violet-ink); font-size: .62rem; letter-spacing: .14em; text-transform: uppercase; }
+.about__tags li::before { content: ''; width: 2.2rem; height: 1px; background: currentColor; transform-origin: left; margin-left: -1.6rem; }
+@media (max-width: 1280px) { .about__tags { display: none; } }
+@media (max-width: 900px) { .about__fig { max-width: 20rem; } }
+
+/* process: a project assembling itself */
+.process__scene { position: relative; margin: 0 0 clamp(1.5rem, 3vw, 3rem); border-block: 1px solid var(--bone-line); padding: 1rem 0; }
+.process__scene svg { width: 100%; height: auto; max-height: 22rem; display: block; overflow: visible; }
+.process__scene svg g { transition: opacity .3s; }
+.process__stage { position: absolute; right: 0; top: .6rem; color: var(--violet-ink); font-size: .7rem; letter-spacing: .16em; text-transform: uppercase; }

@@ -84,12 +84,42 @@ export function initCraft() {
   setCopy(DISCIPLINES[0]); current = DISCIPLINES[0].id;
 }
 
+/* A small project assembles itself as the process advances: one scene, five stages. */
+const DOTS = [[160, 60], [330, 40], [470, 78], [590, 52], [250, 250], [420, 262], [560, 240], [700, 90], [820, 60], [900, 150], [760, 250], [180, 150]];
+const SCENE = [
+  /* 1 discover: references scatter in and the outline of the thing to be built is found */
+  `<g data-k="0">${DOTS.map(([x, y], i) => `<circle class="f" cx="${x}" cy="${y}" r="${3 + (i % 3)}" fill="#5b30d9"/>`).join('')}<rect class="d" pathLength="1" x="120" y="30" width="500" height="240" stroke="#15121c" stroke-width="1.5"/></g>`,
+  /* 2 concept: one strong idea */
+  `<g data-k="1"><circle class="f" cx="270" cy="130" r="70" fill="#7c4dff" fill-opacity=".16"/><path class="d" pathLength="1" d="M200 130a70 70 0 1 0 140 0a70 70 0 1 0-140 0" stroke="#5b30d9" stroke-width="2.5"/><path class="d" pathLength="1" d="M360 200L520 70" stroke="#15121c" stroke-width="2"/></g>`,
+  /* 3 design: layout, type and rhythm */
+  `<g data-k="2"><path class="d" pathLength="1" d="M287 30V270M453 30V270M120 150H620" stroke="#15121c" stroke-opacity=".25"/><rect class="f" x="150" y="62" width="250" height="18" fill="#15121c"/><rect class="f" x="150" y="92" width="170" height="18" fill="#15121c" fill-opacity=".55"/><rect class="d" pathLength="1" x="150" y="190" width="130" height="62" stroke="#15121c" stroke-width="1.5"/><rect class="d" pathLength="1" x="300" y="190" width="130" height="62" stroke="#15121c" stroke-width="1.5"/><rect class="d" pathLength="1" x="450" y="190" width="140" height="62" stroke="#15121c" stroke-width="1.5"/><rect class="f" x="470" y="62" width="120" height="100" fill="#7c4dff" fill-opacity=".85"/></g>`,
+  /* 4 engineer: structure and data behind the surface */
+  `<g data-k="3"><rect class="d" pathLength="1" x="720" y="40" width="200" height="60" stroke="#15121c" stroke-width="1.5"/><rect class="d" pathLength="1" x="720" y="130" width="200" height="60" stroke="#15121c" stroke-width="1.5"/><rect class="d" pathLength="1" x="720" y="220" width="200" height="60" stroke="#15121c" stroke-width="1.5"/><path class="d" pathLength="1" d="M620 70H720M620 150H720M620 230H680V250H720" stroke="#5b30d9" stroke-width="2"/><path class="d" pathLength="1" d="M820 100V130M820 190V220" stroke="#5b30d9" stroke-width="2"/><circle class="f" cx="620" cy="70" r="5" fill="#5b30d9"/><circle class="f" cx="620" cy="150" r="5" fill="#5b30d9"/><circle class="f" cx="620" cy="230" r="5" fill="#5b30d9"/><path class="d" pathLength="1" d="M742 70h40M742 160h60M742 250h28" stroke="#15121c" stroke-opacity=".5"/></g>`,
+  /* 5 refine: the details that make it feel finished */
+  `<g data-k="4"><path class="d" pathLength="1" d="M150 120H400" stroke="#ff7a4d" stroke-width="3"/><rect class="d" pathLength="1" x="108" y="18" width="524" height="264" stroke="#7c4dff" stroke-width="2"/><path class="d" pathLength="1" d="M940 24l12 14 24-30" stroke="#ff7a4d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></g>`
+];
+const STAGE_NAMES = ['Discover', 'Concept', 'Design', 'Engineer', 'Refine'];
+
 export function initProcess() {
   const { gsap, ScrollTrigger } = window;
+  const scene = $('#process-scene'), tag = $('#process-stage');
+  scene.innerHTML = SCENE.join('');
+  const groups = $$('g[data-k]', scene);
+  const paint = (p) => {
+    groups.forEach((g, k) => {
+      const t = Math.min(1, Math.max(0, p * 5 - k)), ease = 1 - Math.pow(1 - t, 3);
+      g.style.opacity = t > 0 ? 1 : 0;
+      $$('.d', g).forEach((e) => { e.style.strokeDasharray = 1; e.style.strokeDashoffset = 1 - ease; });
+      $$('.f', g).forEach((e, i, all) => { e.style.opacity = Math.min(1, Math.max(0, ease * 1.4 - (i / all.length) * 0.4)); });
+    });
+    const cur = Math.min(4, Math.floor(p * 5));
+    tag.textContent = `${String(cur + 1).padStart(2, '0')} · ${STAGE_NAMES[cur]}`;
+  };
   const steps = $('#process-steps');
   steps.innerHTML = PROCESS.map((s) => `<li class="ps"><div class="ps__n" aria-hidden="true">${s.n}</div><h3>${esc(s.title)}</h3><p>${esc(s.body)}</p><ul>${s.out.map((o) => `<li>${esc(o)}</li>`).join('')}</ul></li>`).join('');
   const els = $$('.ps', steps);
-  if (env.reduced) { els.forEach((e) => e.classList.add('is-on')); return; }
+  if (env.reduced) { els.forEach((e) => e.classList.add('is-on')); paint(0.999); return; }
+  paint(0);
   gsap.set('#process-fg', { scaleX: 0, svgOrigin: '0 30' });
-  gsap.to('#process-fg', { scaleX: 1, ease: 'none', scrollTrigger: { trigger: '#process-track', start: 'top 70%', end: 'bottom 55%', scrub: 0.4, onUpdate: (s) => els.forEach((e, i) => e.classList.toggle('is-on', s.progress >= i / els.length - 0.02)) } });
+  gsap.to('#process-fg', { scaleX: 1, ease: 'none', scrollTrigger: { trigger: '#process-track', start: 'top 70%', end: 'bottom 55%', scrub: 0.4, onUpdate: (s) => { els.forEach((e, i) => e.classList.toggle('is-on', s.progress >= i / els.length - 0.02)); paint(s.progress); } } });
 }
