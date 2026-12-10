@@ -2,8 +2,7 @@
    A plain editorial list: a wide feature, then a pair, repeated. Ordinary scrolling, no pinning. js/work.js only
    opens each picture and lifts its words in as they arrive. */
 .work { position: relative; background: var(--ink-1); padding: clamp(5rem, 12vh, 9rem) var(--pad) clamp(5rem, 10vw, 9rem); }
-/* the star field above settles into this section instead of ending on a line */
-.work::before { content: ''; position: absolute; left: 0; right: 0; bottom: 100%; height: 30svh; z-index: 2; pointer-events: none; background: linear-gradient(transparent, var(--ink-1)); }
+/* js/cosmos.js adds .is-gate: the section waits, pinned, behind the star at the end of the flight (cosmos.css) */
 .work__head, .wk, .work__more { max-width: var(--max); margin-inline: auto; }
 .work__head { display: grid; gap: .9rem; margin-bottom: clamp(3rem, 7vw, 6rem); }
 .work__title { margin: 0; font-size: var(--fs-xxl); line-height: .94; letter-spacing: -.05em; font-weight: 600; }

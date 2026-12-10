@@ -28,7 +28,9 @@ export function scrollTo(target, opts = {}) {
 export function scrollToSection(id, opts = {}) {
   const el = document.getElementById(id);
   if (!el) return false;
+  const gate = id === 'work' && document.documentElement.classList.contains('is-gate') && el.closest('.gate');
   if (id === 'top') scrollTo(0, opts);
+  else if (gate) scrollTo(Math.ceil(gate.getBoundingClientRect().top + scrollY + gate.offsetHeight - el.offsetHeight), opts);   // past the star's reveal, fully open
   else scrollTo(el, { offset: id === 'work' ? 0 : id === 'cosmos' ? Math.max(innerHeight, 560) + innerHeight * 0.27 : -8, ...opts });   // the star field sits under the hero's last screen
   return true;
 }

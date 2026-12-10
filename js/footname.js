@@ -1,6 +1,6 @@
 import { $, env, clamp, mulberry } from './util.js';
 
-/* FOOTER NAME: "VISHAL V P" assembled from particles, in the language of the opening sequence: a loose cloud, each
+/* FOOTER NAME: "VISHAL" assembled from particles, in the language of the opening sequence: a loose cloud, each
    point leaving at its own moment, sweeping along an arc and cooling from violet to bone-white as it lands.
    The monogram beside it (#foot-sig .foot__mark) is a separate element with its own animation and is not touched.
    Canvas 2D; it draws only while the name is forming, then holds a finished still. The text stays in the DOM for
@@ -8,6 +8,7 @@ import { $, env, clamp, mulberry } from './util.js';
 
 const FAMILY = '"Bricolage Grotesque", system-ui, sans-serif';
 const DURATION = 2800;
+const WORD = 'VISHAL';                                       // the DOM text keeps the full name
 
 export function initFootName() {
   const host = $('#foot-name');
@@ -25,13 +26,11 @@ export function initFootName() {
     if (!width) return false;
     builtFor = width;
     dpr = Math.min(devicePixelRatio || 1, 2);
-    const lines = innerWidth <= 760 ? ['VISHAL', 'V P'] : ['VISHAL V P'];
     const probe = document.createElement('canvas').getContext('2d');
     probe.font = `800 100px ${FAMILY}`;
     if ('letterSpacing' in probe) probe.letterSpacing = '-2px';
-    const widest = Math.max(...lines.map((l) => probe.measureText(l).width));
-    const fs = Math.min(220, (width - 4) / widest * 100), lh = fs * 0.82;
-    W = width; H = Math.ceil(lh * lines.length + fs * 0.06);
+    const fs = Math.min(220, (width - 4) / probe.measureText(WORD).width * 100);
+    W = width; H = Math.ceil(fs * 0.88);
     pad = Math.round(Math.min(120, fs * 0.8));                              // room around the word for the cloud
 
     const off = document.createElement('canvas'); off.width = W * 2; off.height = H * 2;
@@ -40,7 +39,7 @@ export function initFootName() {
     o.font = `800 ${fs}px ${FAMILY}`;
     if ('letterSpacing' in o) o.letterSpacing = `${-fs * 0.02}px`;
     o.textAlign = 'right'; o.fillStyle = '#fff';
-    lines.forEach((l, i) => o.fillText(l, W - 2, fs * 0.76 + i * lh));
+    o.fillText(WORD, W - 2, fs * 0.76);
     const data = o.getImageData(0, 0, W * 2, H * 2).data;
 
     const gap = Math.max(1.2, fs / 125), r = mulberry(47);
