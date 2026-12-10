@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="cosmos-flow">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -16,7 +16,7 @@
 <link rel="preload" href="assets/fonts/bricolage-grotesque-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/instrument-serif-latin-400-italic.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="dist/site.css">
-<script>document.documentElement.classList.add('js');setTimeout(function(){var r=document.documentElement;if(!r.classList.contains('is-open'))r.classList.add('is-open','no-motion')},10000);</script>
+<script>(function(){var r=document.documentElement;r.classList.add('js');if(!matchMedia('(prefers-reduced-motion: reduce)').matches)r.classList.remove('cosmos-flow');setTimeout(function(){if(!r.classList.contains('is-open'))r.classList.add('is-open','no-motion');if(!r.classList.contains('cosmos-ready'))r.classList.add('cosmos-flow')},10000)})();</script>
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"Person","name":"Vishal V P","url":"https://github.com/vip007vishal","sameAs":["https://github.com/vip007vishal"],"jobTitle":"Creative engineer","alumniOf":{"@type":"CollegeOrUniversity","name":"Kamaraj College of Engineering and Technology"},"knowsAbout":["Full-stack development","Interactive 3D","Three.js","WebGL","Motion design","UI/UX design"]}
 </script>
@@ -129,14 +129,6 @@
       </li>
     </ol>
 
-    <ol class="cosmos__slats" id="cosmos-slats" aria-hidden="true">
-      <li style="--i:0"><img src="assets/projects/bmw-thumb.webp" alt="" loading="lazy" decoding="async"><span class="mono">01 · BMW</span></li>
-      <li style="--i:1"><img src="assets/projects/autosphere-thumb.webp" alt="" loading="lazy" decoding="async"><span class="mono">02 · AutoSphere</span></li>
-      <li style="--i:2"><img src="assets/projects/pixtruct-thumb.webp" alt="" loading="lazy" decoding="async"><span class="mono">03 · Pixtruct</span></li>
-      <li style="--i:3"><img src="assets/projects/curalor-thumb.webp" alt="" loading="lazy" decoding="async"><span class="mono">04 · Curalor</span></li>
-      <li style="--i:4"><img src="assets/projects/sep-thumb.webp" alt="" loading="lazy" decoding="async"><span class="mono">05 · Exam Planner</span></li>
-      <li style="--i:5"><img src="assets/projects/morrow-thumb.webp" alt="" loading="lazy" decoding="async"><span class="mono">06 · Morrow</span></li>
-    </ol>
     <p class="sr-only">Decorative animation: you travel through a star field toward a collapsed star, pass through its light and emerge into four statements about how I work.</p>
   </div>
 </section>
@@ -214,7 +206,7 @@
       <p class="mono sec-head__idx">05 / About</p>
       <h2 class="sec-title" id="about-title">An engineer who <em>thinks in frames.</em></h2>
       <figure class="about__fig" id="about-fig">
-        <div class="about__frame"><img src="assets/portrait/vishal-1024.webp" alt="Portrait of Vishal V P, in a dark suit and white shirt" width="1024" height="1024" loading="lazy" decoding="async"></div>
+        <div class="about__frame"><img src="assets/portrait/vishal-1024.webp" alt="Portrait of Vishal V P in sunglasses, a black suit and a white shirt, arms crossed" width="1024" height="1024" loading="lazy" decoding="async"></div>
         <ul class="about__tags mono" aria-hidden="true"><li style="--y:22%">Tamil Nadu, India</li><li style="--y:50%">B.E. Computer Science</li><li style="--y:78%">Class of 2027</li></ul>
         <figcaption class="mono">Vishal V P</figcaption>
       </figure>

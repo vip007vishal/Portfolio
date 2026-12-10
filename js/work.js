@@ -202,7 +202,7 @@ export function initWork() {
   /* ---- scene entrances: each project arrives in its own way ---- */
   const ENTER = {
     bmw: (sc) => { const tl = gsap.timeline(); tl.fromTo($('.xs__glass', sc), { clipPath: 'inset(0 100% 0 0)' }, { clipPath: 'inset(0 0% 0 0)', duration: 1.1, ease: 'expo.inOut', clearProps: 'clipPath' })
-        .fromTo($('.xb__sweep', sc), { xPercent: -120 }, { xPercent: 220, duration: 1.5, ease: 'power2.inOut' }, 0.05)
+        .fromTo($('.xb__sweep', sc), { xPercent: 0 }, { xPercent: 370, duration: 1.5, ease: 'power2.inOut' }, 0.05)
         .from($$('.xb__notes li', sc), { opacity: 0, y: 14, duration: 0.7, stagger: 0.12, ease: 'power3.out' }, 0.7); return tl; },
     autosphere: (sc) => { const tl = gsap.timeline(); tl.from($$('.xa__slats i', sc), { scaleY: 0, duration: 0.95, stagger: 0.07, ease: 'expo.out', transformOrigin: '50% 100%' })
         .from($('.xa__plate', sc), { opacity: 0, x: 70, duration: 1.1, ease: 'expo.out' }, 0.3).from($$('.xa__spec div', sc), { opacity: 0, y: 12, duration: 0.6, stagger: 0.1 }, 0.8); return tl; },
@@ -260,6 +260,7 @@ export function initWork() {
   /* the glass is an expensive WebGL context: it goes away whenever the exhibition is off screen */
   ScrollTrigger.create({ trigger: $('.xhb'), start: 'top bottom', end: 'bottom top', onLeave: glassOff, onLeaveBack: glassOff, onEnter: () => active === 0 && glassOn(), onEnterBack: () => active === 0 && glassOn() });
   show(0);
+  addEventListener('work:lead', () => show(0));                     // the hand-off from Cosmos lands on project 01
 
   /* ---- controls ---- */
   const toChapter = (k) => { const c = chaps[k]; const y = c.getBoundingClientRect().top + scrollY - Math.max(0, (innerHeight - c.offsetHeight) / 2) + 2; scrollTo(y, { immediate: env.reduced }); };
@@ -276,7 +277,7 @@ export function initWork() {
       if (st.kind === 'light') {
         const im = $('.xb__img', sc), src = next ? im.dataset.src2 : im.dataset.src;
         const sweep = $('.xb__sweep', sc);
-        if (!env.reduced) gsap.fromTo(sweep, { xPercent: -120 }, { xPercent: 220, duration: 1.1, ease: 'power2.inOut' });
+        if (!env.reduced) gsap.fromTo(sweep, { xPercent: 0 }, { xPercent: 370, duration: 1.1, ease: 'power2.inOut' });
         await new Promise((r) => setTimeout(r, env.reduced ? 0 : 380));
         im.src = src; await loaded(im); glass.inst && glass.inst.refresh();
       } else if (st.kind === 'build') {

@@ -2,6 +2,8 @@ import { $, $$, env } from './util.js';
 
 /* Split text into masked words, keeping inline <em> wrappers intact. */
 export function splitWords(el) {
+  if (el.dataset.split) return $$('.wd > span', el);
+  el.dataset.split = '1';
   const walk = (node) => {
     [...node.childNodes].forEach((n) => {
       if (n.nodeType === 3) {

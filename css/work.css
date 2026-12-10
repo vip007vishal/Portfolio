@@ -2,6 +2,8 @@
    A sticky stage (left, ~62%) holds six scenes; the information column (right) scrolls past and decides which scene is on
    stage. js/work.js owns the behaviour. Everything here is ordinary vertical scrolling: no pinning, no snapping. */
 .work { position: relative; background: var(--ink-1); padding-top: clamp(4.5rem, 11vh, 8rem); }
+/* the star field above fades into the exhibition instead of ending on a line */
+.work::before { content: ''; position: absolute; left: 0; right: 0; bottom: 100%; height: 34svh; z-index: 2; pointer-events: none; background: linear-gradient(transparent, var(--ink-1)); }
 .work__head { padding: 0 var(--pad); display: grid; gap: .9rem; margin-bottom: clamp(1.4rem, 4vh, 3rem); }
 .work__title { margin: 0; font-size: clamp(2.4rem, 5.6vw, 6.4rem); line-height: .96; letter-spacing: -.05em; font-weight: 600; max-width: 18ch; }
 .work__title .ln { display: inline-block; overflow: hidden; vertical-align: top; padding-bottom: .14em; margin-bottom: -.14em; }
@@ -76,7 +78,7 @@
 .xb__img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 0; }
 .xb__scrim { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(5, 7, 10, 0) 38%, rgba(5, 7, 10, .88) 100%); }
 .xb__mega { position: absolute; left: 3.5%; bottom: 3%; margin: 0; font-family: var(--f-display); font-weight: 700; font-size: clamp(4.5rem, 12.5vw, 13rem); line-height: .8; letter-spacing: -.06em; color: #f4f1ff; white-space: nowrap; }
-.xb__sweep { position: absolute; z-index: 3; top: 0; bottom: 0; left: 0; width: 38%; pointer-events: none; mix-blend-mode: screen; transform: translateX(-120%); background: linear-gradient(100deg, transparent, rgba(255, 255, 255, .16) 47%, rgba(53, 214, 200, .12) 52%, transparent); }
+.xb__sweep { position: absolute; z-index: 3; top: 0; bottom: 0; left: -38%; width: 38%; pointer-events: none; mix-blend-mode: screen; background: linear-gradient(100deg, transparent, rgba(255, 255, 255, .16) 47%, rgba(53, 214, 200, .12) 52%, transparent); }
 .xb__notes { position: absolute; z-index: 4; right: 1.2rem; bottom: 1.1rem; margin: 0; padding: 0; list-style: none; display: grid; gap: .35rem; justify-items: end; color: rgba(255, 255, 255, .72); font-size: .62rem; letter-spacing: .14em; text-transform: uppercase; }
 .xb__notes li { padding: .25rem .5rem; border-right: 2px solid var(--accent); background: rgba(5, 7, 10, .55); }
 .xb__hint { position: absolute; z-index: 4; left: 1.2rem; top: calc(var(--bar-h) + 1.4rem); display: inline-flex; align-items: center; gap: .6rem; color: rgba(255, 255, 255, .75); font-size: .62rem; letter-spacing: .16em; text-transform: uppercase; pointer-events: none; }

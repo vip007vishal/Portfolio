@@ -20,6 +20,8 @@
 
 .cosmos__quotes { position: absolute; inset: 0; z-index: 3; margin: 0; padding: 0; list-style: none; }
 .q { position: absolute; inset: 0; display: grid; align-content: center; justify-items: start; padding: calc(var(--bar-h) + 2rem) var(--pad) 3rem; gap: 1.6rem; }
+/* hidden before the first paint; js/cosmos.js reveals one at a time. .cosmos-flow (reduced motion, no JS, failure) overrides */
+.js .q { visibility: hidden; }
 .q__idx { display: flex; align-items: center; gap: .8rem; color: var(--tx-faint); margin: 0; }
 .q__idx span { color: var(--lav); }
 .q__idx i { width: clamp(3rem, 9vw, 8rem); height: 1px; background: var(--lav); opacity: .55; transform-origin: left; }
@@ -40,12 +42,14 @@
 .q__facts dt { color: var(--tx-faint); margin-bottom: .35rem; }
 .q__facts dd { margin: 0; color: var(--tx); font-size: clamp(.9rem, 1.1vw, 1.02rem); line-height: 1.3; }
 
-/* hand-off: six slats of the work ahead rise under the last statement and fill the frame */
-.cosmos__slats { position: absolute; z-index: 5; left: 0; right: 0; bottom: 0; height: 100%; margin: 0; padding: 0 var(--pad); list-style: none; display: flex; align-items: flex-end; gap: 1.4vw; pointer-events: none; }
-.cosmos__slats li { position: relative; flex: 1 1 0; height: 62%; overflow: hidden; transform-origin: 50% 100%; transform: scaleY(.004); opacity: 0; background: var(--ink-2); }
-.cosmos__slats img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: top left; }
-.cosmos__slats li::after { content: ''; position: absolute; inset: 0; background: linear-gradient(transparent 55%, rgba(6, 5, 10, .85)); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .08); }
-.cosmos__slats span { position: absolute; z-index: 1; left: .9rem; bottom: .9rem; right: .6rem; color: var(--tx); font-size: .68rem; letter-spacing: .12em; text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; opacity: 0; }
+/* hand-off (js/handoff.js): the last statement gathers into a point that opens onto the first project */
+.portal { position: fixed; inset: 0; z-index: 320; pointer-events: none; display: none; }
+.portal.is-on { display: block; }
+.portal__frame { position: absolute; overflow: hidden; background: #05070a; }
+.portal__img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 0; transform-origin: 50% 40%; }
+.portal__meta { position: absolute; right: var(--pad); top: calc(var(--bar-h) + 1rem); margin: 0; display: grid; gap: .3rem; justify-items: end; padding: .7rem .9rem; background: rgba(5, 7, 10, .82); border-right: 2px solid #35d6c8; color: var(--tx-dim); }
+.portal__meta b { color: #fff; font-weight: 600; }
+.portal__spark { position: absolute; left: 0; top: 0; width: 14px; height: 14px; margin: -7px 0 0 -7px; border-radius: 50%; background: #fff; box-shadow: 0 0 18px 6px rgba(214, 204, 255, .85), 0 0 70px 26px rgba(124, 77, 255, .45); opacity: 0; }
 
 /* reduced motion: a normal, readable flow with one still frame of the scene behind it */
 .cosmos-flow .cosmos { height: auto; margin-top: 0; }
@@ -54,9 +58,10 @@
 .cosmos-flow .cosmos__canvas { height: 100svh; }
 .cosmos-flow .cosmos__veil { background: linear-gradient(transparent 40svh, rgba(6, 5, 10, .55) 80svh, rgba(6, 5, 10, .8)); }
 .cosmos-flow .cosmos__tag { opacity: 1; }
-.cosmos-flow .cosmos__hint, .cosmos-flow .cosmos__slats { display: none; }
+.cosmos-flow .cosmos__hint { display: none; }
 .cosmos-flow .cosmos__quotes { position: relative; inset: auto; padding-top: 78svh; padding-bottom: 4rem; }
-.cosmos-flow .q { position: relative; inset: auto; min-height: 62svh; opacity: 1; visibility: visible; }
+.cosmos-flow .q { position: relative; inset: auto; min-height: 62svh; opacity: 1 !important; visibility: visible !important; }
+.cosmos-flow .q :is(.q__t, .q__idx, .q__idx i, .q__note, .q__facts, .wd, .wd > span) { opacity: 1 !important; transform: none !important; clip-path: none !important; }
 
 @media (max-width: 760px) {
   .cosmos { height: 660svh; }
@@ -66,7 +71,7 @@
   .q__t { font-size: clamp(2.3rem, 11.4vw, 4.4rem); max-width: 11ch; }
   .q--last .q__t { font-size: clamp(1.8rem, 8.2vw, 3rem); max-width: 17ch; }
   .q__facts { grid-template-columns: 1fr 1fr; gap: .9rem 1.4rem; }
-  .cosmos__slats { gap: 1.2vw; padding: 0 3vw; } .cosmos__slats span { font-size: .56rem; left: .45rem; bottom: .55rem; letter-spacing: .06em; }
+  .portal__meta { font-size: .6rem; }
   .cosmos__hint { font-size: .62rem; }
 }
 @media (max-height: 560px) and (orientation: landscape) { .q__t { font-size: clamp(2rem, 6vw, 4rem); } .q__facts { display: none; } }

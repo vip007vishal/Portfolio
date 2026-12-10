@@ -240,11 +240,11 @@ export function initCosmos() {
 
   /* ---- statements: split into masked words so each can move on its own ---- */
   const words = qs.map((q) => ({ q, w: splitWords($('.q__t', q)) }));
-  const slats = $$('#cosmos-slats li', sec);
 
   /* ---- WebGL: created lazily, torn down on context loss, never required to read the page ---- */
   let gl = null, prog = null, U = null, W = 0, H = 0, quality = env.lowPower ? 0.6 : 0.85, raf = 0, running = false, failed = false, dead = false;
   const staticOnly = env.reduced;
+  if (!staticOnly) root.classList.remove('cosmos-flow');                 // the slow-load fallback in <head> may have fired
   const markStatic = (why) => {
     failed = true; stopLoop();
     root.classList.add('cosmos-nogl');
@@ -317,50 +317,43 @@ export function initCosmos() {
 
     /* ---- the four statements, each with its own typographic movement ---- */
     const T0 = JOURNEY[1] + 0.005, span = 0.1;
+    /* Every entrance is a fromTo that renders its start state as soon as it is built (the default), so a statement is
+       already in that state when it becomes visible. Each one has fully left before the next appears. */
     qs.forEach((q, i) => {
-      const { w } = words[i], at = T0 + i * span, inD = span * 0.3, outAt = at + span * 0.8;
+      const { w } = words[i], at = T0 + i * span, inD = span * 0.3, outAt = at + span * 0.64;
       const idx = $('.q__idx', q), note = $('.q__note', q), rule = $('.q__idx i', q), facts = $('.q__facts', q);
       gsap.set(q, { autoAlpha: 0 });
-      tl.set(q, { autoAlpha: 1 }, at - 0.002);
-      tl.fromTo(idx, { opacity: 0, x: -16 }, { opacity: 1, x: 0, duration: inD * 0.8, ease: 'power2.out', immediateRender: false }, at);
-      tl.fromTo(rule, { scaleX: 0 }, { scaleX: 1, duration: inD * 1.4, ease: 'power3.out', immediateRender: false }, at);
+      tl.set(q, { autoAlpha: 1 }, at);
+      tl.fromTo(idx, { opacity: 0, x: -16 }, { opacity: 1, x: 0, duration: inD * 0.8, ease: 'power2.out' }, at);
+      tl.fromTo(rule, { scaleX: 0 }, { scaleX: 1, duration: inD * 1.4, ease: 'power3.out' }, at);
       if (i === 0) {                                                          // lines rise through a mask, as light resolves out of the glow
-        tl.fromTo(w, { yPercent: 118 }, { yPercent: 0, duration: inD * 1.2, stagger: inD * 0.1, ease: 'expo.out', immediateRender: false }, at + 0.004);
+        tl.fromTo(w, { yPercent: 118 }, { yPercent: 0, duration: inD * 1.2, stagger: inD * 0.1, ease: 'expo.out' }, at + 0.002);
       } else if (i === 1) {                                                   // a horizontal reveal: the sentence is drawn across the frame
-        tl.fromTo(q.querySelector('.q__t'), { clipPath: 'inset(0 100% 0 0)' }, { clipPath: 'inset(0 0% 0 0)', duration: inD * 1.6, ease: 'power3.inOut', immediateRender: false }, at + 0.004);
-        tl.fromTo(w, { yPercent: 0, xPercent: -22, opacity: 0 }, { xPercent: 0, opacity: 1, duration: inD * 1.3, stagger: inD * 0.08, ease: 'power3.out', immediateRender: false }, at + 0.004);
+        tl.fromTo(q.querySelector('.q__t'), { clipPath: 'inset(-10% 100% -10% -5%)' }, { clipPath: 'inset(-10% -5% -10% -5%)', duration: inD * 1.5, ease: 'power3.inOut' }, at + 0.002);
+        tl.fromTo(w, { xPercent: -22, opacity: 0 }, { xPercent: 0, opacity: 1, duration: inD * 1.1, stagger: inD * 0.07, ease: 'power3.out' }, at + 0.002);
       } else if (i === 2) {                                                   // type passing through a spatial plane
-        tl.fromTo(w, { yPercent: 40, rotationX: -88, z: -260, opacity: 0, transformPerspective: 900, transformOrigin: '50% 100%' }, { yPercent: 0, rotationX: 0, z: 0, opacity: 1, duration: inD * 1.4, stagger: inD * 0.1, ease: 'expo.out', immediateRender: false }, at + 0.004);
+        tl.fromTo(w, { yPercent: 40, rotationX: -88, z: -260, opacity: 0, transformPerspective: 900, transformOrigin: '50% 100%' }, { yPercent: 0, rotationX: 0, z: 0, opacity: 1, duration: inD * 1.2, stagger: inD * 0.07, ease: 'expo.out' }, at + 0.002);
       } else {                                                                // the culmination: words condense out of scattered dust
         tl.fromTo(w, { opacity: 0, scale: 1.7, yPercent: () => gsap.utils.random(-70, 70), xPercent: () => gsap.utils.random(-40, 40), rotation: () => gsap.utils.random(-6, 6) },
-          { opacity: 1, scale: 1, yPercent: 0, xPercent: 0, rotation: 0, duration: inD * 1.7, stagger: { each: inD * 0.045, from: 'random' }, ease: 'expo.out', immediateRender: false }, at + 0.004);
+          { opacity: 1, scale: 1, yPercent: 0, xPercent: 0, rotation: 0, duration: inD * 1.7, stagger: { each: inD * 0.045, from: 'random' }, ease: 'expo.out' }, at + 0.002);
       }
-      if (note) tl.fromTo(note, { opacity: 0, y: 18 }, { opacity: 0.75, y: 0, duration: inD, ease: 'power2.out', immediateRender: false }, at + inD * 0.9);
-      if (facts) tl.fromTo(facts, { opacity: 0, y: 22 }, { opacity: 1, y: 0, duration: inD, ease: 'power2.out', immediateRender: false }, at + inD * 1.5);
+      if (note) tl.fromTo(note, { opacity: 0, y: 18 }, { opacity: 0.75, y: 0, duration: inD, ease: 'power2.out' }, at + inD * 0.9);
+      if (facts) tl.fromTo(facts, { opacity: 0, y: 22 }, { opacity: 1, y: 0, duration: inD, ease: 'power2.out' }, at + inD * 1.5);
       /* the emphasised words warm to lavender once the line has settled */
-      $$('em', q).forEach((e) => { tl.fromTo(e, { '--glow': 0 }, { '--glow': 1, duration: inD * 1.2, ease: 'power2.inOut', immediateRender: false }, at + inD * 1.3); });
-      /* exits: not the last, which hands over to the exhibition */
+      $$('em', q).forEach((e) => { tl.fromTo(e, { '--glow': 0 }, { '--glow': 1, duration: inD * 0.8, ease: 'power2.inOut' }, at + inD * 1.2); });
+      /* exits: not the last, which js/handoff.js turns into the first project */
       if (i < 3) {
         const outs = [
-          { yPercent: -118, opacity: 0, stagger: inD * 0.06, ease: 'power3.in' },
-          { xPercent: 18, opacity: 0, stagger: inD * 0.05, ease: 'power3.in' },
-          { z: 220, opacity: 0, scale: 1.25, stagger: inD * 0.05, ease: 'power3.in' }
+          { yPercent: -118, opacity: 0, stagger: inD * 0.04, ease: 'power3.in' },
+          { xPercent: 18, opacity: 0, stagger: inD * 0.03, ease: 'power3.in' },
+          { z: 220, opacity: 0, scale: 1.25, stagger: inD * 0.03, ease: 'power3.in' }
         ][i];
-        tl.to(w, { ...outs, duration: inD * 0.9, immediateRender: false }, outAt);
-        tl.to([idx, note, rule].filter(Boolean), { opacity: 0, duration: inD * 0.8 }, outAt);
-        tl.set(q, { autoAlpha: 0 }, outAt + inD * 1.05);
+        tl.to(w, { ...outs, duration: inD * 0.8, immediateRender: false }, outAt);
+        tl.to([idx, note, rule].filter(Boolean), { opacity: 0, duration: inD * 0.8, immediateRender: false }, outAt);
+        tl.set(q, { autoAlpha: 0 }, at + span * 0.99);
       }
     });
 
-    /* ---- hand-off: the last statement breaks into fine lines, which become six project slats ---- */
-    const q4 = qs[3], hAt = T0 + 3 * span + span * 1.8;
-    tl.to(words[3].w, { opacity: 0, yPercent: -30, stagger: 0.0015, duration: 0.03, ease: 'power2.in', immediateRender: false }, hAt);
-    tl.to([$('.q__idx', q4), $('.q__facts', q4)], { opacity: 0, duration: 0.025, ease: 'power2.in' }, hAt);
-    tl.fromTo(slats, { scaleY: 0.004, opacity: 1 }, { scaleY: 1, duration: 0.05, stagger: 0.004, ease: 'expo.out', immediateRender: false }, hAt + 0.01);
-    tl.fromTo($$('#cosmos-slats img'), { yPercent: 14, scale: 1.25 }, { yPercent: 0, scale: 1, duration: 0.07, stagger: 0.004, ease: 'power2.out', immediateRender: false }, hAt + 0.01);
-    tl.fromTo($$('#cosmos-slats span'), { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.03, stagger: 0.003, immediateRender: false }, hAt + 0.045);
-    tl.fromTo('#cosmos-slats', { gap: '1.4vw' }, { gap: '0.25vw', duration: 0.05, ease: 'power2.inOut', immediateRender: false }, hAt + 0.05);
-    tl.fromTo(slats, { height: '62%' }, { height: '100%', duration: 0.055, stagger: 0.003, ease: 'power3.inOut', immediateRender: false }, hAt + 0.045);
     tl.set({}, {}, 1);                                                                         // anchor: the timeline is exactly 1 long
     /* the visible stage label tracks the camera */
     let lastLab = '';
@@ -399,6 +392,7 @@ export function initCosmos() {
   if (staticOnly) { root.classList.add('cosmos-flow'); }
   else buildTimeline();
   io.observe(sec); pre.observe(sec);
+  root.classList.add('cosmos-ready');
   if (!staticOnly && !gl) { /* GL arrives lazily via the observer above; text and layout already work without it */ }
 
   const dispose = () => {
