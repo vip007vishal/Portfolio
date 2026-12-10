@@ -1,5 +1,5 @@
 import { $, $$, env } from './util.js';
-import { scrollTo, lockScroll, unlockScroll } from './scroll.js';
+import { scrollTo, scrollToSection, lockScroll, unlockScroll } from './scroll.js';
 
 const SECTIONS = [['top', 'Intro'], ['cosmos', 'Approach'], ['work', 'Work'], ['archive', 'Archive'], ['tech', 'Ecosystem'], ['craft', 'Craft'], ['about', 'About'], ['process', 'Process'], ['lab', 'Lab'], ['contact', 'Contact']];
 
@@ -15,7 +15,8 @@ export function initUI() {
     if (!t) return;
     e.preventDefault();
     closeMenu();
-    scrollTo(id === 'top' ? 0 : t, { offset: id === 'work' || id === 'top' ? 0 : id === 'cosmos' ? Math.max(innerHeight, 560) + innerHeight * 0.27 : -8 }); // the star field sits under the hero's last screen
+    if (a.classList.contains('skip')) { t.focus({ preventScroll: true }); scrollTo(t, { immediate: true }); return; }
+    scrollToSection(id);
     history.replaceState(null, '', id === 'top' ? location.pathname : '#' + id);
   });
   $('#to-top').addEventListener('click', () => scrollTo(0));
@@ -24,8 +25,12 @@ export function initUI() {
   const menu = $('#menu'), btn = $('#menu-btn');
   let open = false;
   const items = $$('.menu__list li');
+  const behind = ['#main', '.foot'].map((s) => $(s));                 // not reachable by keyboard while the menu covers them
   function openMenu() {
     if (open) return; open = true;
+    behind.forEach((n) => (n.inert = true));
+    $('#bar').classList.remove('is-away');
+    gsap.killTweensOf(menu); gsap.killTweensOf(items);                  // a half-finished close must not hide the menu we are opening
     menu.hidden = false; menu.classList.add('is-open');
     btn.setAttribute('aria-expanded', 'true'); lockScroll();
     if (env.reduced) { menu.style.clipPath = 'inset(0)'; return; }
@@ -35,6 +40,8 @@ export function initUI() {
   }
   function closeMenu() {
     if (!open) return; open = false;
+    behind.forEach((n) => (n.inert = false));
+    gsap.killTweensOf(menu); gsap.killTweensOf(items); gsap.set(items, { yPercent: 0, opacity: 1 });
     btn.setAttribute('aria-expanded', 'false'); unlockScroll();
     const done = () => { menu.classList.remove('is-open'); menu.hidden = true; };
     if (env.reduced) { menu.style.clipPath = ''; done(); return; }
@@ -52,12 +59,22 @@ export function initUI() {
   const io = new IntersectionObserver((ents) => {
     ents.forEach((e) => {
       if (!e.isIntersecting) return;
-      const i = secs.indexOf(e.target);
+      const i = e.target.matches('.foot') ? SECTIONS.length - 1 : secs.indexOf(e.target);   // the footer closes the contact chapter
       links.forEach((l, k) => l.classList.toggle('is-on', k === i));
-      label.textContent = e.target.dataset.chapter || SECTIONS[i][1];
+      label.textContent = secs[i].dataset.chapter || SECTIONS[i][1];
     });
   }, { rootMargin: '-45% 0px -50% 0px' });
-  secs.forEach((s) => s && io.observe(s));
+  [...secs, $('.foot')].forEach((s) => s && io.observe(s));
+
+  /* ---- the bar steps out of the way while reading downwards, so it never sits across the content ---- */
+  const bar = $('#bar');
+  let lastY = scrollY;
+  addEventListener('scroll', () => {
+    const dy = scrollY - lastY;
+    if (Math.abs(dy) < 6 && scrollY > 8) return;
+    lastY = scrollY;
+    bar.classList.toggle('is-away', !open && dy > 0 && scrollY > innerHeight * 0.6);
+  }, { passive: true });
 
   /* ---- cursor ---- */
   if (env.fine && !env.reduced) {

@@ -243,7 +243,7 @@ export function initWork() {
       if (env.reduced) { ps.style.visibility = 'hidden'; ps.style.opacity = 0; } else gsap.to(ps, { opacity: 0, duration: 0.5, ease: 'power2.in', overwrite: true, onComplete: () => { if (active !== prev) ps.style.visibility = 'hidden'; } });
       if (prev === 0) glassOff();
     }
-    live[i] && live[i].kill();
+    live[i] && live[i].progress(1).kill();   // finish, don't freeze: a killed from() tween would become the next one's end state
     gsap.killTweensOf(sc); $$(CLEAR, sc).forEach((e) => gsap.killTweensOf(e));
     gsap.set(sc, { visibility: 'visible', opacity: 1, overwrite: true });
     if (env.reduced) { if (i === 0) glassOn(); return; }

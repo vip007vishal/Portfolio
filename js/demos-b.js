@@ -9,7 +9,7 @@ export function motion(host) {
   const root = h(`<div class="d d-mo">
     <div class="mo__grid">
       <div class="mo__view"><svg viewBox="0 0 400 220" aria-label="An object travelling along a curved path" role="img"><path id="mo-path" d="M30 170 C100 170 110 50 200 60 S320 170 370 50" fill="none" stroke="currentColor" stroke-opacity=".35" stroke-dasharray="4 6"/><g id="mo-keys"></g><g id="mo-ball"><circle r="13"/><circle r="5" class="c"/></g></svg></div>
-      <div class="mo__curve"><svg viewBox="0 0 120 120" aria-label="Easing curve of the current segment" role="img"><path d="M10 110H110M10 110V10" stroke="currentColor" stroke-opacity=".3" fill="none"/><path id="mo-c" fill="none" stroke="currentColor" stroke-width="2"/><circle id="mo-cd" r="4"/></svg><p class="mono" id="mo-en">power2.inOut</p></div>
+      <div class="mo__curve"><svg viewBox="0 -40 120 160" aria-label="Easing curve of the current segment" role="img"><path d="M10 110H110M10 110V10" stroke="currentColor" stroke-opacity=".3" fill="none"/><path id="mo-c" fill="none" stroke="currentColor" stroke-width="2"/><circle id="mo-cd" r="4"/></svg><p class="mono" id="mo-en">power2.inOut</p></div>
     </div>
     <div class="mo__tl" id="mo-tl" role="slider" tabindex="0" aria-label="Timeline playhead" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
       <div class="mo__ruler">${Array.from({ length: 11 }, (_, i) => `<i style="left:${i * 10}%"></i>`).join('')}</div>
@@ -17,7 +17,7 @@ export function motion(host) {
       <div class="mo__ph" id="mo-ph"><i></i></div>
     </div>
     <div class="d__tools">${seg('ez', 'Easing preset', eases, 'power2.inOut')}</div>
-    <div class="d__bar"><button class="d-btn d-btn--sm" id="mo-play" type="button">Play</button><button class="d-btn d-btn--ghost d-btn--sm" id="mo-re" type="button">Replay</button><span class="mono d__state" id="mo-t" role="status">0.00 s · keyframe 1</span></div>
+    <div class="d__bar"><button class="d-btn d-btn--sm" id="mo-play" type="button">Play</button><button class="d-btn d-btn--ghost d-btn--sm" id="mo-re" type="button">Replay</button><span class="mono d__state" id="mo-t">0.00 s · segment 1/2</span></div>
   </div>`);
   host.appendChild(root);
   const path = root.querySelector('#mo-path'), ball = root.querySelector('#mo-ball'), L = path.getTotalLength();
@@ -26,18 +26,25 @@ export function motion(host) {
   let easeName = 'power2.inOut', ease = gsap.parseEase(easeName), tw = null;
   const S = { t: 0 }, DUR = 2.4;
   const drawCurve = () => { let d = ''; for (let i = 0; i <= 60; i++) { const x = i / 60; d += `${i ? 'L' : 'M'}${10 + x * 100} ${110 - ease(x) * 100} `; } cpath.setAttribute('d', d); };
+  /* overshooting eases leave the 0..1 range: carry the object past the end of the path instead of clamping it */
+  function along(p) {
+    const q = clamp(p, 0, 1), pt = path.getPointAtLength(q * L);
+    if (p === q) return pt;
+    const n = path.getPointAtLength(p > 1 ? L - 1 : 1), d = (p - q) * L;
+    return { x: pt.x + (pt.x - n.x) * Math.abs(d), y: pt.y + (pt.y - n.y) * Math.abs(d) };
+  }
   function render() {
     let k = 0; while (k < KEYS.length - 2 && S.t > KEYS[k + 1].t) k++;
     const a = KEYS[k], b = KEYS[k + 1], x = clamp((S.t - a.t) / (b.t - a.t), 0, 1), e = ease(x);
-    const p = a.p + (b.p - a.p) * e, pt = path.getPointAtLength(clamp(p, 0, 1) * L);
+    const p = a.p + (b.p - a.p) * e, pt = along(p);
     ball.setAttribute('transform', `translate(${pt.x} ${pt.y})`);
     ph.style.left = S.t * 100 + '%'; tl.setAttribute('aria-valuenow', Math.round(S.t * 100));
-    cd.setAttribute('cx', 10 + x * 100); cd.setAttribute('cy', 110 - clamp(e, -0.2, 1.3) * 100);
+    cd.setAttribute('cx', 10 + x * 100); cd.setAttribute('cy', 110 - e * 100);
     tt.textContent = `${(S.t * DUR).toFixed(2)} s · segment ${k + 1}/2`;
   }
   const play = (from) => { tw && tw.kill(); if (from != null) S.t = from; if (S.t >= 1) S.t = 0; root.querySelector('#mo-play').textContent = 'Pause'; tw = gsap.to(S, { t: 1, duration: DUR * (1 - S.t), ease: 'none', onUpdate: render, onComplete: () => (root.querySelector('#mo-play').textContent = 'Play') }); };
   const pause = () => { tw && tw.kill(); tw = null; root.querySelector('#mo-play').textContent = 'Play'; };
-  root.querySelector('#mo-play').addEventListener('click', () => (tw && !tw.paused() ? pause() : play()));   // a tween paused by scrolling away still counts as stopped
+  root.querySelector('#mo-play').addEventListener('click', () => (tw && !tw.paused() && tw.progress() < 1 ? pause() : play()));   // a finished or scrolled-away tween counts as stopped
   root.querySelector('#mo-re').addEventListener('click', () => play(0));
   bindSeg(root, 'ez', (v) => { easeName = v; ease = gsap.parseEase(v); en.textContent = v; drawCurve(); render(); });
   drag(tl, (x) => { S.t = clamp(x, 0, 1); render(); }, pause);
@@ -58,7 +65,7 @@ export function video(host) {
   ];
   const on = [true, true, true];
   const root = h(`<div class="d d-vd">
-    <div class="vd__mon"><div class="vd__pic" id="vd-pic"><img alt="" id="vd-img" width="640" height="360"><span class="vd__title" id="vd-title"></span><em class="vd__none mono" id="vd-none">No clip at playhead</em></div><p class="mono vd__tc" id="vd-tc">00:00.0</p></div>
+    <div class="vd__mon d__grow"><div class="d__fit vd__fit"><div class="vd__pic" id="vd-pic"><img alt="" id="vd-img" width="640" height="360"><span class="vd__title" id="vd-title"></span><em class="vd__none mono" id="vd-none">No clip at playhead</em></div></div><p class="mono vd__tc" id="vd-tc">00:00.0</p></div>
     <div class="vd__tl" id="vd-tl" tabindex="0" role="slider" aria-label="Timeline playhead. Arrow keys step, space plays." aria-valuemin="0" aria-valuemax="${DUR}" aria-valuenow="0">
       <div class="vd__ruler">${Array.from({ length: DUR + 1 }, (_, i) => `<i style="left:${(i / DUR) * 100}%"><s>${i % 2 ? '' : i}</s></i>`).join('')}</div>
       ${['V1', 'V2 · titles', 'A1'].map((n, t) => `<div class="vd__row" data-row="${t}"><button class="vd__eye mono" type="button" data-eye="${t}" aria-pressed="true" aria-label="Toggle track ${n}">${n}</button><div class="vd__lane" data-lane="${t}"></div></div>`).join('')}
@@ -85,7 +92,7 @@ export function video(host) {
     none.style.display = v ? 'none' : 'block'; pic.classList.toggle('empty', !v);
     if (v) { if (pic.getAttribute('src') !== v.src) pic.src = v.src; const k = (T - v.a) / (v.b - v.a); pic.style.transform = `scale(${1 + k * 0.1})`; }
     title.textContent = t ? t.text : ''; title.classList.toggle('on', !!t);
-    ph.style.left = pct(T) + '%'; tc.textContent = fmtT(T); tl.setAttribute('aria-valuenow', T.toFixed(1));
+    ph.firstElementChild.style.left = pct(T) + '%'; tc.textContent = fmtT(T); tl.setAttribute('aria-valuenow', T.toFixed(1));
     lanes[2].classList.toggle('off', !on[2]);
   }
   const loop = (now) => { raf = requestAnimationFrame(loop); T += (now - last) / 1000; last = now; if (T >= DUR) T = 0; frame(); };
@@ -115,24 +122,32 @@ export function video(host) {
   const done = () => { trim = null; };
   tl.addEventListener('pointerup', done); tl.addEventListener('pointercancel', done);
   tl.addEventListener('keydown', (e) => {
+    const clip = e.target.closest('.vd__clip');
+    if (clip && (e.key === 'Enter' || e.key === ' ')) {
+      e.preventDefault(); sel = clip.dataset.c;
+      const c = clips.find((x) => x.id === sel);
+      pause(); T = c.a; draw(); frame(); info.textContent = `${c.name} · in ${c.a.toFixed(1)} s · out ${c.b.toFixed(1)} s`;
+      tl.querySelector(`[data-c="${sel}"]`).focus();
+      return;
+    }
     if (e.target !== tl) return;
     if (e.key === ' ') { e.preventDefault(); playing ? pause() : play(); }
     const d = e.key === 'ArrowRight' ? 0.5 : e.key === 'ArrowLeft' ? -0.5 : 0; if (d) { e.preventDefault(); pause(); T = clamp(T + d, 0, DUR - 0.01); frame(); }
   });
   draw(); frame();
   let resume = false;   // if it was playing when it left the screen, it carries on when it returns
-  return { start() { if (resume) { resume = false; play(); } }, stop() { resume = playing; pause(); }, destroy() { resume = false; pause(); root.remove(); } };
+  return { start() { if (resume) { resume = false; play(); } }, stop() { if (playing) { resume = true; pause(); } }, destroy() { resume = false; pause(); root.remove(); } };
 }
 
 /* 09 · PHOTO EDITING: live grading with a before/after divider */
 export function photo(host) {
   const root = h(`<div class="d d-ph">
-    <div class="ph__view" id="ph-v" style="--pos:50%">
+    <div class="d__fit ph__fit"><div class="ph__view" id="ph-v" style="--pos:50%">
       <div class="ph__after" id="ph-a"><img src="${img('morrow-1')}" alt="Morrow café photograph, graded live" width="1600" height="900"><i class="ph__warm" id="ph-warm"></i><i class="ph__vig" id="ph-vig"></i></div>
       <div class="ph__before"><img src="${img('morrow-1')}" alt="" width="1600" height="900"></div>
       <span class="ph__tag ph__tag--b mono">Before</span><span class="ph__tag ph__tag--a mono">After</span>
       <div class="ph__div" id="ph-d"><i></i></div>
-    </div>
+    </div></div>
     <div class="d__tools d__tools--grid">
       ${range('ph-ex', 'Exposure', -100, 100, 0)}${range('ph-co', 'Contrast', -100, 100, 0)}${range('ph-sa', 'Saturation', -100, 100, 0)}${range('ph-wa', 'Warmth', -100, 100, 0)}${range('ph-vi', 'Vignette', 0, 100, 0)}${range('ph-cp', 'Compare', 0, 100, 50, 1, '%')}
     </div>

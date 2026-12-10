@@ -93,17 +93,6 @@
   .tech__panel { position: absolute; inset: auto .6rem .6rem .6rem; width: auto; top: auto; max-height: 58%; overflow: auto; }
 }
 
-/* =================== CAPABILITIES =================== */
-.craft__grid { display: grid; grid-template-columns: 1.15fr .85fr; gap: clamp(2rem, 5vw, 6rem); align-items: start; }
-.craft__list li { border-top: 1px solid var(--ink-line); }
-.craft__list li:last-child { border-bottom: 1px solid var(--ink-line); }
-.craft__btn { display: grid; grid-template-columns: 3rem 1fr; align-items: baseline; gap: 1rem; width: 100%; text-align: left; padding: clamp(.7rem, 1.4vw, 1.3rem) 0; color: var(--tx-faint); transition: color .4s, padding .5s var(--ease-out); }
-.craft__btn span:last-child { font-size: clamp(1.7rem, 3.8vw, 4rem); letter-spacing: -.045em; font-weight: 600; line-height: 1.05; }
-.craft__btn:hover, .craft__btn[aria-current="true"] { color: var(--tx); padding-left: 1rem; }
-.craft__btn[aria-current="true"] span:last-child { color: var(--lav); }
-/* viz animation hooks */
-@media (max-width: 900px) { .craft__grid { grid-template-columns: 1fr; } }
-
 /* =================== ABOUT =================== */
 .about__grid { display: grid; grid-template-columns: 5fr 7fr; gap: clamp(2rem, 6vw, 8rem); }
 .about__head { position: sticky; top: 7rem; align-self: start; display: grid; gap: 1.4rem; }
@@ -137,22 +126,6 @@
 .ps li { font-family: var(--f-mono); font-size: .68rem; letter-spacing: .06em; text-transform: uppercase; padding-top: .4rem; border-top: 1px solid var(--bone-line); }
 @media (max-width: 960px) { .process__steps { grid-template-columns: 1fr; gap: 2.5rem; padding-left: 2rem; border-left: 2px solid var(--bone-line); } .process__line { display: none; } .ps { padding-top: 0; opacity: 1; } .ps::before { left: -2.8rem; top: .5rem; } }
 
-/* =================== LAB =================== */
-.lab__grid { display: grid; grid-template-columns: repeat(12, 1fr); gap: clamp(1rem, 2vw, 2rem); }
-.lt { position: relative; display: grid; grid-template-rows: auto 1fr; border: 1px solid var(--ink-line); background: var(--ink-1); min-height: 24rem; }
-.lt:nth-child(1) { grid-column: span 7; } .lt:nth-child(2) { grid-column: span 5; } .lt:nth-child(3) { grid-column: span 5; } .lt:nth-child(4) { grid-column: span 7; }
-.lt__bar { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: .9rem 1.1rem; border-bottom: 1px solid var(--ink-line); }
-.lt__bar h3 { font-size: 1.05rem; letter-spacing: -.02em; font-weight: 600; }
-.lt__bar .mono { color: var(--tx-faint); }
-.lt__stage { position: relative; min-height: 20rem; overflow: hidden; touch-action: pan-y; }
-.lt__stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
-.lt__cap { z-index: 2; position: absolute; left: 1.1rem; bottom: .9rem; color: var(--tx-faint); pointer-events: none; }
-.lt__type { display: grid; place-items: center; height: 100%; padding: 1.5rem; }
-.lt__type p { font-size: clamp(2.6rem, 6.4vw, 7rem); line-height: .95; letter-spacing: -.03em; text-align: center; font-variation-settings: 'wght' 300; }
-.lt__type .wordgrp { display: inline-block; white-space: nowrap; }
-.lt__type span { display: inline-block; font-weight: 200; will-change: font-weight; transition: font-weight .12s linear; }
-@media (max-width: 900px) { .lab__grid { grid-template-columns: 1fr; } .lt:nth-child(n) { grid-column: auto; } }
-
 /* =================== CONTACT =================== */
 .contact { min-height: 100svh; display: grid; align-items: center; overflow: clip; background: radial-gradient(80% 70% at 80% 100%, rgba(124, 77, 255, .28), transparent 65%), var(--ink-0); }
 .contact__canvas { position: absolute; inset: 0; width: 100%; height: 100%; opacity: .9; }
@@ -167,11 +140,6 @@
 .contact__links a:hover, .contact__links button:hover { color: var(--lav); padding-left: .8rem; }
 .contact__links .mono { color: var(--tx-faint); font-size: .66rem; }
 @media (max-width: 900px) { .contact__row { grid-template-columns: 1fr; } }
-
-/* =================== FOOTER =================== */
-.foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 1rem 2rem; padding: 1.6rem var(--pad); background: var(--ink-0); border-top: 1px solid var(--ink-line); color: var(--tx-faint); }
-.foot__top { color: var(--tx-dim); transition: color .3s; }
-.foot__top:hover { color: var(--lav); }
 
 /* =================== HERO ENTRANCE (CSS-driven, so it never waits on JavaScript) =================== */
 .js .hero__title .ln > span { transform: translateY(112%); }

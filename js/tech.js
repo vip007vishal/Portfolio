@@ -134,8 +134,9 @@ export function initTech() {
   }
   const play = () => { if (!running) { running = true; last = performance.now(); raf = requestAnimationFrame(frame); } };
   const pause = () => { running = false; cancelAnimationFrame(raf); };
-  whenVisible(wrap, play, pause, '80px');
-  document.addEventListener('visibilitychange', () => (document.hidden ? pause() : play()));
+  let inView = false;
+  whenVisible(wrap, () => { inView = true; play(); }, () => { inView = false; pause(); }, '80px');
+  document.addEventListener('visibilitychange', () => (document.hidden || !inView ? pause() : play()));
 
   /* ---------- pointer ---------- */
   const at = (e) => { const b = cv.getBoundingClientRect(); return [e.clientX - b.left, e.clientY - b.top]; };
@@ -158,6 +159,10 @@ export function initTech() {
   /* ---------- legend + panel ---------- */
   legend.innerHTML = GROUPS.map((g) => `<div class="tg"><h3 class="mono">${esc(g.label)}</h3><div class="tg__chips">${TECH.filter((t) => t.group === g.id).map((t) => `<button class="chip" type="button" data-t="${t.id}" aria-pressed="false">${iconSvg(t)}${esc(t.label)}</button>`).join('')}</div></div>`).join('');
   const chips = $$('.chip', legend);
+  /* smooth scrolling would swallow the wheel over these two scrollers, so hand it back while they overflow */
+  const scrollers = [legend, panel];
+  const nested = () => scrollers.forEach((n) => n.toggleAttribute('data-lenis-prevent', n.scrollHeight > n.clientHeight + 1 && getComputedStyle(n).overflowY !== 'visible'));
+  const nro = new ResizeObserver(nested); scrollers.forEach((n) => nro.observe(n));
 
   function select(kind, id) {
     sel = kind && !(sel && sel.kind === kind && sel.id === id) ? { kind, id } : null;
@@ -189,6 +194,8 @@ export function initTech() {
         ${p ? `<button class="btn btn--line" type="button" data-p="${p.id}" style="--h:2.8rem;justify-self:start">Open the project file</button>` : ''}`;
     }
     panel.classList.add('is-on');
+    panel.scrollTop = 0;
+    requestAnimationFrame(nested);
   }
 
   panel.addEventListener('click', (e) => {

@@ -375,13 +375,13 @@ export const TECH = [
 export const DISCIPLINES = [
   { id: 'fullstack', n: '01', title: 'Full-stack engineering', body: 'Databases, APIs and interfaces that agree with each other. I like owning the whole path from a row in PostgreSQL to the pixel that shows it.', proof: ['sep', 'fox', 'food', 'ringo'] },
   { id: 'frontend', n: '02', title: 'Creative frontend', body: 'Interfaces that are fast first and expressive second: custom scroll systems, typography that moves with intent, layouts with a point of view.', proof: ['morrow', 'seven', 'construct'] },
-  { id: 'threed', n: '03', title: 'Interactive 3D', body: 'Three.js and WebGL where a scene has to earn its place: showrooms, voxel worlds, and particle systems that change shape.', proof: ['bmw', 'autosphere', 'pixtruct'] },
-  { id: 'uiux', n: '04', title: 'UI / UX design', body: 'Flows before pixels. I sketch the journey, test it as a rough prototype, then give it a visual voice.', proof: ['curalor', 'fox', 'vcs'] },
-  { id: 'visual', n: '05', title: 'Visual & graphic design', body: 'Identity, posters and typographic systems. Type, colour and grid decide most of what a page feels like.', proof: ['seven', 'curalor'] },
-  { id: 'cgi', n: '06', title: 'CGI & VFX', body: 'Lighting, materials and compositing: the same instincts that shape a real-time scene, applied to rendered frames.', proof: ['seven', 'bmw'] },
-  { id: 'motion', n: '07', title: 'Animation & motion', body: 'Easing, rhythm and hierarchy. Motion should explain the interface, not decorate it.', proof: ['morrow', 'pixtruct', 'seven'] },
-  { id: 'video', n: '08', title: 'Video editing', body: 'Cutting for pace and story. It is where my sense of scroll timing comes from.', proof: ['morrow', 'seven'] },
-  { id: 'photo', n: '09', title: 'Photo editing', body: 'Grading, retouching and composition. Image quality is half of a premium page.', proof: ['morrow', 'curalor'] }
+  { id: 'uiux', n: '03', title: 'UI / UX design', body: 'Flows before pixels. I sketch the journey, test it as a rough prototype, then give it a visual voice.', proof: ['curalor', 'fox', 'vcs'] },
+  { id: 'visual', n: '04', title: 'Visual & graphic design', body: 'Identity, posters and typographic systems. Type, colour and grid decide most of what a page feels like.', proof: ['seven', 'curalor'] },
+  { id: 'motion', n: '05', title: 'Animation & motion', body: 'Easing, rhythm and hierarchy. Motion should explain the interface, not decorate it.', proof: ['morrow', 'pixtruct', 'seven'] },
+  { id: 'video', n: '06', title: 'Video editing', body: 'Cutting for pace and story. It is where my sense of scroll timing comes from.', proof: ['morrow', 'seven'] },
+  { id: 'photo', n: '07', title: 'Photo editing', body: 'Grading, retouching and composition. Image quality is half of a premium page.', proof: ['morrow', 'curalor'] },
+  { id: 'threed', n: '08', title: 'Interactive 3D', body: 'Three.js and WebGL where a scene has to earn its place: showrooms, voxel worlds, and particle systems that change shape.', proof: ['bmw', 'autosphere', 'pixtruct'] },
+  { id: 'cgi', n: '09', title: 'CGI & VFX', body: 'Lighting, materials and compositing: the same instincts that shape a real-time scene, applied to rendered frames.', proof: ['seven', 'bmw'] }
 ];
 
 export const PROCESS = [

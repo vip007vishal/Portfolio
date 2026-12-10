@@ -18,15 +18,17 @@ export function fullstack(host) {
   </div>`);
   host.appendChild(root);
   const pipe = root.querySelector('#fs-pipe'), pkt = root.querySelector('.fs__pkt'), els = [...root.querySelectorAll('.fs__n')];
-  const st = root.querySelector('#fs-st'), res = root.querySelector('#fs-res'), rows = root.querySelector('#fs-rows'), btn = root.querySelector('#fs-run');
-  let tl = null, id = 103, dead = false;
-  const centre = (el) => { const a = el.getBoundingClientRect(), b = pipe.getBoundingClientRect(); return { x: a.left - b.left + a.width / 2, y: a.top - b.top + a.height / 2 }; };
-  const place = (i) => { const c = centre(els[i]); gsap.set(pkt, { x: c.x - 7, y: c.y - 7 }); };
-  const setNode = (i, msg) => { els.forEach((e, k) => e.classList.toggle('on', k === i)); st.textContent = msg; };
-  requestAnimationFrame(() => place(0));
+  const st = root.querySelector('#fs-st'), res = root.querySelector('#fs-res'), rows = root.querySelector('#fs-rows'), btn = root.querySelector('#fs-run'), req = root.querySelector('#fs-req');
+  const REQ = req.textContent;
+  let tl = null, id = 103;
+  /* layout offsets, not bounding boxes: an entrance transform or the lifted active node must not skew the packet */
+  const centre = (el) => ({ x: el.offsetLeft + el.offsetWidth / 2, y: el.offsetTop + el.offsetHeight / 2 });
+  let at = 0;
+  const place = (i) => { at = i; const c = centre(els[i]); gsap.set(pkt, { x: c.x - 7, y: c.y - 7, rotation: 45 }); };
+  const setNode = (i, msg) => { at = i; els.forEach((e, k) => e.classList.toggle('on', k === i)); st.textContent = msg; };
   function run() {
     if (tl) return;
-    btn.disabled = true; res.textContent = 'waiting…';
+    btn.disabled = true; res.textContent = 'waiting…'; req.textContent = REQ;
     rows.querySelectorAll('.new').forEach((r) => r.remove());
     const rid = id++;
     tl = gsap.timeline({ onComplete: () => { tl = null; btn.disabled = false; btn.textContent = 'Send again'; st.textContent = 'done · 214 ms (simulated)'; } });
@@ -42,9 +44,11 @@ export function fullstack(host) {
       .add(() => { res.textContent = `201 Created\n{ "id": ${rid}, "hall": "A2",\n  "seats": 60, "status": "allocated" }`; setNode(0, 'interface shows the result'); });
   }
   btn.addEventListener('click', run);
-  const onResize = () => { if (!tl) place(0); };   // never yank the packet back to the start while a request is in flight
-  addEventListener('resize', onResize);
-  return { start() { tl && tl.play(); }, stop() { tl && tl.pause(); }, destroy() { dead = true; tl && tl.kill(); removeEventListener('resize', onResize); root.remove(); } };
+  /* the hop targets are fixed when a request starts; if the pipe is re-laid out mid-flight, finish it and re-seat */
+  let size = '';
+  const ro = new ResizeObserver(() => { const s = pipe.offsetWidth + 'x' + pipe.offsetHeight; if (s === size) return; const first = !size; size = s; if (tl && !first) tl.progress(1); place(tl ? at : 0); });
+  ro.observe(pipe);
+  return { start() { tl && tl.play(); }, stop() { tl && tl.pause(); }, destroy() { ro.disconnect(); tl && tl.kill(); root.remove(); } };
 }
 
 /* 02 · CREATIVE FRONTEND: a real responsive page, art-directed live (container queries do the rearranging) */
@@ -56,25 +60,34 @@ export function frontend(host) {
       ${range('fe-ts', 'Type scale', 80, 130, 100, 1, '%')}
       <label class="chk"><input type="checkbox" id="fe-guides"><span class="mono">Guides</span></label>
     </div>
-    <div class="fe__stage"><div class="fe__frame" data-dev="desktop">
+    <div class="fe__stage d__grow"><div class="fe__scaler"><div class="fe__frame" data-dev="desktop">
       <div class="fe__page" id="fe-page">
         <nav class="fe__nav"><b>Morrow</b><span>Menu</span><span>Story</span><span>Visit</span></nav>
-        <header class="fe__hero"><h4 class="fe__h">A slow morning, <em>framed.</em></h4><p>Linen, plate, pour, share. Photography leads; the layout steps aside.</p><a class="fe__cta" href="#craft" tabindex="-1">Reserve a table</a></header>
+        <header class="fe__hero"><h4 class="fe__h">A slow morning, <em>framed.</em></h4><p>Linen, plate, pour, share. Photography leads; the layout steps aside.</p><span class="fe__cta">Reserve a table</span></header>
         <figure class="fe__fig"><img src="${img('morrow-2')}" alt="" loading="lazy" width="1600" height="900"></figure>
         <section class="fe__cards"><article><i></i><b>Pour</b><p>Single origin, brewed slowly.</p></article><article><i></i><b>Plate</b><p>Seasonal, simply done.</p></article><article><i></i><b>Share</b><p>Long tables, no rush.</p></article></section>
         <div class="fe__guides" aria-hidden="true">${'<i></i>'.repeat(12)}</div>
       </div>
-    </div></div>
+    </div></div></div>
     <p class="d__cap mono" id="fe-cap">Desktop · 12 columns · cards in a row</p>
   </div>`);
   host.appendChild(root);
   const frame = root.querySelector('.fe__frame'), page = root.querySelector('#fe-page'), cap = root.querySelector('#fe-cap');
+  const view = root.querySelector('.fe__stage'), scaler = root.querySelector('.fe__scaler');
+  /* A transform does not change layout width, so the container queries see a true desktop, tablet or phone width on any screen. */
+  const fit = () => {
+    const flow = !!host.closest('.is-flow'), W = frame.offsetWidth, H = frame.offsetHeight;
+    if (!W || !H) return;
+    const k = Math.min(1, (view.clientWidth - 24) / W, flow ? 1 : (view.clientHeight - 24) / H);
+    scaler.style.width = W * k + 'px'; scaler.style.height = H * k + 'px'; frame.style.transform = `scale(${k})`;
+  };
+  const ro = new ResizeObserver(fit); ro.observe(view); ro.observe(frame);
   const caps = { desktop: 'Desktop · 12 columns · cards in a row', tablet: 'Tablet · image drops under the text · cards in a row', mobile: 'Mobile · single column · cards stack' };
   bindSeg(root, 'dev', (v) => { frame.dataset.dev = v; cap.textContent = caps[v]; });
   bindSeg(root, 'mode', (v) => page.classList.toggle('is-rough', v === 'rough'));
   bindRange(root, 'fe-ts', (v) => page.style.setProperty('--ts', v / 100));
   root.querySelector('#fe-guides').addEventListener('change', (e) => page.classList.toggle('show-guides', e.target.checked));
-  return { start() {}, stop() {}, destroy() { root.remove(); } };
+  return { start() {}, stop() {}, destroy() { ro.disconnect(); root.remove(); } };
 }
 
 /* 04 · UI / UX: a clickable prototype of an exam-seating task (sample data) */
@@ -103,26 +116,30 @@ export function uiux(host) {
   ];
   const note = ['State: choosing an exam. Sample data, not a real system.', 'State: halls selected change the capacity meter; Review stays disabled until capacity is enough.', 'State: reviewing before committing.', 'State: success. The task is complete.'];
   function go(n, dir = 1) {
+    if (n < 0 || n >= views.length) return;
+    while (app.children.length > 1) { gsap.killTweensOf(app.firstElementChild); app.firstElementChild.remove(); }
     const old = app.firstElementChild;
+    if (old) { old.inert = true; gsap.killTweensOf(old); }
     const next = h(`<div class="ux__scr">${views[n]()}</div>`);
     app.appendChild(next);
     screen = n; steps.forEach((s, i) => s.classList.toggle('on', i <= n)); cap.textContent = note[n];
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) { old && old.remove(); return; }
     gsap.fromTo(next, { xPercent: 12 * dir, opacity: 0 }, { xPercent: 0, opacity: 1, duration: 0.45, ease: 'power3.out' });
     old && gsap.to(old, { xPercent: -12 * dir, opacity: 0, duration: 0.3, onComplete: () => old.remove() });
-    gsap.from(next.querySelectorAll('li, .ux__grid i, .ux__meter'), { y: 10, opacity: 0, duration: 0.4, stagger: 0.04, delay: 0.1 });
+    const parts = next.querySelectorAll('li, .ux__grid i, .ux__meter');
+    if (parts.length) gsap.from(parts, { y: 10, opacity: 0, duration: 0.4, stagger: 0.04, delay: 0.1 });
   }
   app.addEventListener('click', (e) => {
-    const t = e.target.closest('button'); if (!t) return;
+    const t = e.target.closest('button'); if (!t || t.closest('.ux__scr') !== app.lastElementChild) return;
     if (t.dataset.plan != null) { S.exam = +t.dataset.plan; S.sel = new Set([0]); go(1); }
     else if (t.hasAttribute('data-next')) go(screen + 1);
     else if (t.hasAttribute('data-back')) go(screen - 1, -1);
     else if (t.hasAttribute('data-restart')) go(0, -1);
   });
   app.addEventListener('change', (e) => {
-    const c = e.target.closest('[data-hall]'); if (!c) return;
+    const c = e.target.closest('[data-hall]'); if (!c || c.closest('.ux__scr') !== app.lastElementChild) return;
     c.checked ? S.sel.add(+c.dataset.hall) : S.sel.delete(+c.dataset.hall);
-    const meter = app.querySelector('.ux__meter i'), sum = app.querySelector('#ux-sum'), nx = app.querySelector('#ux-next');
+    const scr = app.lastElementChild, meter = scr.querySelector('.ux__meter i'), sum = scr.querySelector('#ux-sum'), nx = scr.querySelector('#ux-next');
     gsap.to(meter, { width: Math.min(100, (have() / need()) * 100) + '%', duration: 0.4 });
     sum.textContent = `${have()} of ${need()} seats ${have() >= need() ? '· enough capacity' : '· add a hall'}`; nx.disabled = have() < need();
   });
@@ -134,12 +151,12 @@ export function uiux(host) {
 export function visual(host) {
   const pal = { ink: ['#0c0a13', '#ece8df', '#7c4dff', 'Ink & violet'], bone: ['#ece8df', '#15121c', '#5b30d9', 'Bone & ink'], ember: ['#15121c', '#ff7a4d', '#d6ccff', 'Ember'], lav: ['#7c4dff', '#0c0a13', '#d6ccff', 'Violet field'] };
   const root = h(`<div class="d d-vs">
-    <div class="vs__poster" id="vs-p" style="--bg:#0c0a13;--fg:#ece8df;--ac:#7c4dff;--w:700;--sz:1;--tr:-.04;--al:left">
+    <div class="d__fit vs__fit"><div class="vs__poster" id="vs-p" style="--bg:#0c0a13;--fg:#ece8df;--ac:#7c4dff;--w:700;--sz:1;--tr:-.04;--al:left">
       <div class="vs__grid" aria-hidden="true">${'<i></i>'.repeat(6)}</div>
       <p class="vs__k mono">Issue 09 · Type &amp; grid</p>
       <h4 class="vs__t"><span>Type</span><span>sets</span><span>the <em>mood.</em></span></h4>
       <p class="vs__f mono" id="vs-f">Bricolage Grotesque · wght 700 · scale 1.00</p>
-    </div>
+    </div></div>
     <div class="d__tools d__tools--col">
       ${range('vs-w', 'Weight', 200, 800, 700, 10)}
       ${range('vs-s', 'Scale', 70, 130, 100, 1, '%')}

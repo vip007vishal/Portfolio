@@ -24,5 +24,14 @@ export function scrollTo(target, opts = {}) {
   }
 }
 
+/* where a section anchor should land: one rule for clicks, deep links and anything else */
+export function scrollToSection(id, opts = {}) {
+  const el = document.getElementById(id);
+  if (!el) return false;
+  if (id === 'top') scrollTo(0, opts);
+  else scrollTo(el, { offset: id === 'work' ? 0 : id === 'cosmos' ? Math.max(innerHeight, 560) + innerHeight * 0.27 : -8, ...opts });   // the star field sits under the hero's last screen
+  return true;
+}
+
 export const lockScroll = () => (lenis ? lenis.stop() : (document.documentElement.style.overflow = 'hidden'));
 export const unlockScroll = () => (lenis ? lenis.start() : (document.documentElement.style.overflow = ''));

@@ -35,8 +35,9 @@ export function initArchive() {
     if (env.reduced) { rows.forEach((r) => r.classList.toggle('is-hidden', !match(r))); return; }
     tl && tl.kill();
     tl = gsap.timeline({ onComplete: () => ScrollTrigger.refresh() });
-    tl.to(rows.filter((r) => !r.classList.contains('is-hidden')), { opacity: 0, y: -14, duration: 0.28, ease: 'power2.in', stagger: 0.012 })
-      .add(() => { rows.forEach((r) => r.classList.toggle('is-hidden', !match(r))); gsap.set(show, { opacity: 0, y: 24 }); })
+    const leaving = rows.filter((r) => !r.classList.contains('is-hidden'));
+    if (leaving.length) tl.to(leaving, { opacity: 0, y: -14, duration: 0.28, ease: 'power2.in', stagger: 0.012 });
+    tl.add(() => { rows.forEach((r) => r.classList.toggle('is-hidden', !match(r))); gsap.set(show, { opacity: 0, y: 24 }); })
       .to(show, { opacity: 1, y: 0, duration: 0.7, ease: 'expo.out', stagger: 0.05 });
   });
 

@@ -1,6 +1,6 @@
 import './icons.js'; // sets window.ICONS before anything renders
 import { $, env } from './util.js';
-import { initScroll } from './scroll.js';
+import { initScroll, scrollToSection } from './scroll.js';
 import { CONFIG } from './data.js';
 import { initUI } from './ui.js';
 import { initMotion } from './motion.js';
@@ -60,16 +60,19 @@ if (wantPortrait) {
   ]).then(openSite);
 }
 
+let touched = false;
+['wheel', 'touchstart', 'keydown'].forEach((t) => addEventListener(t, () => (touched = true), { passive: true, once: true }));
+
 /* 3 · the rest of the page initialises in idle time, one module per task, after first paint */
 const tasks = [initCosmos, initWork, initArchive, initTech, initCraft, initProcess, initLab, initContact];
 function runTasks() {
   const next = tasks.shift();
   if (!next) { ScrollTrigger.sort(); ScrollTrigger.refresh(); restoreHash(); return; }
-  idle(() => { next(); runTasks(); });
+  idle(() => { try { next(); } catch (err) { console.error(`${next.name} failed to initialise`, err); } runTasks(); });   // one broken chapter must not take the rest with it
 }
 function restoreHash() { // a deep link such as #contact should land correctly once everything has been built
-  const id = location.hash.slice(1), el = id && document.getElementById(id);
-  if (el) requestAnimationFrame(() => el.scrollIntoView());
+  const id = location.hash.slice(1);
+  if (id && !touched) requestAnimationFrame(() => scrollToSection(id, { immediate: true }));   // never yank a visitor who has already started scrolling
 }
 (document.readyState === 'complete' ? Promise.resolve() : new Promise((r) => addEventListener('load', r, { once: true }))).then(() => setTimeout(runTasks, 0));
 
@@ -83,7 +86,7 @@ async function bootHero() {
     console.info('Hero is showing static art (' + (err && err.message) + ')');
     root.classList.add('no-webgl'); heroApi = heroStatic(canvas, hero);
   }
-  if (wantPortrait && heroApi.playIntro && heroApi.hasPortrait) {
+  if (wantPortrait && !opened && heroApi.playIntro && heroApi.hasPortrait) {   // skipped before the hero was ready: stay skipped
     intro.classList.add('is-done'); // the veil lifts onto the dark stage; the sequence begins
     introPlaying = true;
     heroApi.playIntro({
@@ -100,3 +103,10 @@ if (wantPortrait) bootHero(); else ready.then(() => idle(bootHero, 1200));
 
 /* 5 · keep ScrollTrigger honest once images and fonts settle */
 document.fonts.ready.then(() => ScrollTrigger.refresh());
+/* demonstrations, filters and lazy content change section heights after the triggers were measured */
+let height = 0, pending = 0;
+new ResizeObserver(([e]) => {
+  const h = Math.round(e.contentRect.height);
+  if (h === height) return;
+  height = h; clearTimeout(pending); pending = setTimeout(() => ScrollTrigger.refresh(true), 220);   // `true`: wait until scrolling stops
+}).observe($('#main'));

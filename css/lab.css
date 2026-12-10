@@ -1,0 +1,47 @@
+/* =================== LABORATORY: four instruments on a bench =================== */
+.lab { background: radial-gradient(60% 40% at 85% 8%, rgba(124, 77, 255, .13), transparent 70%), var(--ink-0); }
+.lab .sec-head { grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); align-items: end; column-gap: clamp(2rem, 6vw, 7rem); }
+.lab .sec-head__idx { grid-column: 1 / -1; }
+.lab .sec-lede { max-width: 44ch; }
+
+.lab__grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: clamp(1rem, 1.8vw, 1.8rem); }
+.lt { position: relative; display: flex; flex-direction: column; min-width: 0; border: 1px solid var(--ink-line); background: var(--ink-1); }
+.lt--type, .lt--voxel { grid-column: span 7; }
+.lt--flock, .lt--ripple { grid-column: span 5; }
+/* two registration marks, the only ornament */
+.lt::before, .lt::after { content: ''; position: absolute; width: 10px; height: 10px; border: 1px solid var(--lav); pointer-events: none; z-index: 3; opacity: .55; }
+.lt::before { left: -1px; top: -1px; border-width: 1px 0 0 1px; }
+.lt::after { right: -1px; bottom: -1px; border-width: 0 1px 1px 0; }
+
+.lt__head { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: 'no title tags' 'no desc desc'; column-gap: 1rem; row-gap: .3rem; align-items: baseline; padding: 1.1rem 1.2rem 1rem; border-bottom: 1px solid var(--ink-line); }
+.lt__no { grid-area: no; align-self: start; font-family: var(--f-serif); font-style: italic; font-size: 2.6rem; line-height: .9; color: var(--violet-hi); }
+.lt__title { grid-area: title; margin: 0; font-size: clamp(1.25rem, 1.9vw, 1.7rem); letter-spacing: -.035em; font-weight: 600; line-height: 1.1; }
+.lt__tags { grid-area: tags; color: var(--tx-faint); font-size: .62rem; }
+.lt__desc { grid-area: desc; color: var(--tx-dim); font-size: .9rem; line-height: 1.45; max-width: 52ch; min-height: 2.9em; }
+
+.lt__stage { position: relative; flex: 1 0 auto; height: clamp(20rem, 52svh, 32rem); overflow: hidden; touch-action: pan-y; cursor: crosshair; background: var(--ink-1); }
+.lt__stage:focus-visible { outline: 2px solid var(--violet-hi); outline-offset: -3px; }
+.lt__stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.lt--voxel .lt__stage { background: radial-gradient(70% 60% at 50% 62%, rgba(124, 77, 255, .14), transparent 70%), var(--ink-1); user-select: none; }
+.lt__stage.is-fallback { background: repeating-radial-gradient(circle at 58% 46%, rgba(154, 120, 255, .22) 0 2px, transparent 3px 26px), radial-gradient(circle at 58% 46%, #2a1d55, var(--ink-1) 70%); }
+.lt__stage.is-fallback canvas { visibility: hidden; }
+.lt__fail { position: absolute; left: 1.2rem; right: 1.2rem; bottom: 1rem; margin: 0; padding: .7rem .9rem; background: rgba(6, 5, 10, .85); color: var(--tx-dim); line-height: 1.6; }
+
+.lt__foot { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .6rem 1rem; padding: .7rem 1.2rem; min-height: 4.2rem; border-top: 1px solid var(--ink-line); }
+.lt__hint { color: var(--tx-faint); font-size: .64rem; margin: 0; }
+.lt__actions { display: flex; gap: .5rem; margin-left: auto; }
+.lt__actions button { min-height: 44px; padding: 0 1rem; border: 1px solid var(--ink-line); border-radius: 99px; font-family: var(--f-mono); font-size: .66rem; letter-spacing: .1em; text-transform: uppercase; color: var(--tx-dim); transition: color .3s, border-color .3s, background .3s; }
+.lt__actions button:hover, .lt__actions button:focus-visible { color: var(--ink-0); background: var(--lav); border-color: var(--lav); }
+
+.lt__type { container-type: size; display: grid; place-items: center; width: 100%; height: 100%; }
+.lt__type p { font-size: min(13.5cqi, 22cqh, 7rem); line-height: 1; letter-spacing: -.025em; text-align: center; padding: 0 1rem; user-select: none; }
+.lt__type .wordgrp { display: inline-block; white-space: nowrap; }
+.lt__type .wordgrp > span { display: inline-block; font-weight: 320; text-align: center; }
+
+@media (max-width: 1100px) { .lt--type, .lt--voxel, .lt--flock, .lt--ripple { grid-column: span 6; } .lt__tags { display: none; } }
+@media (max-width: 760px) {
+  .lab .sec-head { grid-template-columns: 1fr; }
+  .lt--type, .lt--voxel, .lt--flock, .lt--ripple { grid-column: 1 / -1; }
+  .lt__stage { height: clamp(19rem, 56svh, 26rem); flex: none; }
+  .lt__desc { min-height: 0; }
+}

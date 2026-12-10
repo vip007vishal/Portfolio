@@ -399,6 +399,6 @@ export async function initHero(canvas, hero, opts = {}) {
     removeEventListener('pointermove', onMove); document.removeEventListener('pointerleave', onLeave);
     geo.dispose(); lgeo.dispose(); mat.dispose(); lmat.dispose(); renderer.dispose();
   }
-  addEventListener('pagehide', dispose, { once: true });
+  addEventListener('pagehide', (e) => { if (!e.persisted) dispose(); });   // kept alive for the back button
   return { start, dispose, playIntro, skip, hasPortrait: !!portrait };
 }

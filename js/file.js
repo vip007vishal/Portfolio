@@ -3,7 +3,7 @@ import { $, $$, esc, img, iconSvg, statusDot, byId, techById, env } from './util
 import { lockScroll, unlockScroll } from './scroll.js';
 
 const root = $('#file'), sheet = $('#file-sheet'), body = $('#file-body'), scrim = $('.file__scrim', root);
-let current = null, opener = null, busy = false;
+let current = null, opener = null, closing = false;
 
 const arrow = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3 13 13 3M5 3h8v8"/></svg>';
 
@@ -52,39 +52,41 @@ function render(p) {
 
 export function openProject(id, ev = {}) {
   const p = byId(id);
-  if (!p || busy) return;
+  if (!p) return;
   const { gsap } = window;
-  const swap = !root.hidden;
+  const swap = !root.hidden && !closing;
   opener = swap ? opener : document.activeElement;
   current = p; render(p);
   history.replaceState(null, '', '#project-' + id);
   if (swap) { if (!env.reduced) gsap.from('[data-f]', { y: 30, opacity: 0, duration: 0.7, ease: 'power3.out', stagger: 0.08 }); return; }
   root.hidden = false; lockScroll(); sheet.setAttribute('data-lenis-prevent', '');
+  closing = false;
   if (env.reduced) { scrim.style.opacity = 1; sheet.style.clipPath = 'none'; sheet.focus({ preventScroll: true }); return; }
-  busy = true;
+  gsap.killTweensOf([sheet, scrim]);
   const x = ev.x ?? innerWidth * 0.7, y = ev.y ?? innerHeight * 0.5;
   const sb = sheet.getBoundingClientRect();
   gsap.set(sheet, { clipPath: `circle(0px at ${x - sb.left}px ${y - sb.top}px)` });
   gsap.to(scrim, { opacity: 1, duration: 0.6 });
   const r = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y)) + 40;
-  gsap.to(sheet, { clipPath: `circle(${r}px at ${x - sb.left}px ${y - sb.top}px)`, duration: 1, ease: 'expo.inOut', onComplete: () => { sheet.style.clipPath = 'none'; busy = false; } });
+  gsap.to(sheet, { clipPath: `circle(${r}px at ${x - sb.left}px ${y - sb.top}px)`, duration: 1, ease: 'expo.inOut', onComplete: () => { sheet.style.clipPath = 'none'; } });
   gsap.from('.file__hero img', { scale: 1.25, duration: 1.4, ease: 'expo.out', delay: 0.15 });
   gsap.from('[data-f]', { y: 50, opacity: 0, duration: 1, ease: 'power3.out', stagger: 0.1, delay: 0.45 });
   sheet.focus({ preventScroll: true });
 }
 
 export function closeProject() {
-  if (root.hidden || busy) return;
+  if (root.hidden || closing) return;
   const { gsap } = window;
   const done = () => {
-    root.hidden = true; sheet.style.clipPath = ''; scrim.style.opacity = ''; busy = false; unlockScroll();
+    root.hidden = true; sheet.style.clipPath = ''; scrim.style.opacity = ''; closing = false; unlockScroll();
     history.replaceState(null, '', location.pathname + location.search);
     if (opener && document.contains(opener)) opener.focus({ preventScroll: true });
   };
   if (env.reduced) return done();
-  busy = true;
+  closing = true;
+  gsap.killTweensOf([sheet, scrim]);                       // Close works even while the sheet is still opening
   gsap.to(scrim, { opacity: 0, duration: 0.6 });
-  gsap.to(sheet, { clipPath: 'inset(0 0 0 100%)', duration: 0.8, ease: 'expo.inOut', onComplete: done });
+  gsap.fromTo(sheet, { clipPath: 'inset(0 0 0 0%)' }, { clipPath: 'inset(0 0 0 100%)', duration: 0.8, ease: 'expo.inOut', onComplete: done });
 }
 
 export function initFile() {

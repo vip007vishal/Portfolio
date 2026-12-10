@@ -9,6 +9,12 @@ export async function getThree() {
   return T;
 }
 
+function bake(T) {
+  const pm = new T.PMREMGenerator(renderer);
+  envTex = pm.fromScene(new T.RoomEnvironment(), 0.04).texture;
+  pm.dispose();
+}
+
 export async function getRenderer() {
   if (failed) throw webglError('WebGL unavailable');
   const T = await getThree();
@@ -19,9 +25,10 @@ export async function getRenderer() {
     renderer.outputColorSpace = T.SRGBColorSpace;
     renderer.toneMapping = T.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.05;
-    const pm = new T.PMREMGenerator(renderer);
-    envTex = pm.fromScene(new T.RoomEnvironment(), 0.04).texture;
-    pm.dispose();
+    bake(T);
+    /* the baked environment lives on the GPU, so it has to be rebuilt if the context is lost and restored */
+    renderer.domElement.addEventListener('webglcontextlost', (e) => e.preventDefault());
+    renderer.domElement.addEventListener('webglcontextrestored', () => bake(T));
   }
   return { T, renderer, env: envTex };
 }

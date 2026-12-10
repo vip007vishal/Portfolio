@@ -2,6 +2,9 @@
    Source stays readable in css/ and js/; the browser loads dist/.
    Three.js is deliberately NOT bundled: it is imported lazily from vendor/. */
 import { build } from 'esbuild';
+import { rm } from 'node:fs/promises';
+
+await rm('dist', { recursive: true, force: true });
 
 await build({
   entryPoints: { app: 'js/main.js' },

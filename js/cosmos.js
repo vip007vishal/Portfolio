@@ -407,6 +407,6 @@ export function initCosmos() {
     if (st) st.kill(); if (tl) tl.kill();
     if (gl) { try { gl.deleteProgram(prog); const x = gl.getExtension('WEBGL_lose_context'); x && x.loseContext(); } catch { /* already gone */ } gl = null; }
   };
-  addEventListener('pagehide', dispose, { once: true });
+  addEventListener('pagehide', (e) => { if (!e.persisted) dispose(); });   // kept alive for the back button
   return { dispose, S, draw, get gl() { return !!gl; } };
 }

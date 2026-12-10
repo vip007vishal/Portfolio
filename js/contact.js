@@ -8,6 +8,18 @@ export function initContact() {
   links.push(['GitHub', CONFIG.github, 'vip007vishal']);
   if (CONFIG.linkedin) links.push(['LinkedIn', CONFIG.linkedin, 'Profile']);
   links.push(['All repositories', CONFIG.github + '?tab=repositories', '16 projects']);
+  /* the footer reuses the same configured addresses, never invented ones */
+  const foot = links.filter(([l]) => l !== 'All repositories');
+  $('#foot-links').innerHTML = foot.map(([l, h]) => `<li><a href="${esc(h)}" target="${h.startsWith('mailto') ? '_self' : '_blank'}" rel="noopener">${esc(l)}</a></li>`).join('');
+
+  /* the monogram draws itself once as the page closes */
+  const sig = $('#foot-sig');
+  if (!env.reduced) {
+    sig.classList.add('is-pending');
+    const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { sig.classList.remove('is-pending'); io.disconnect(); } }, { threshold: 0.5 });
+    io.observe(sig);
+  }
+
   $('#contact-links').innerHTML = links.map(([l, h, s]) => `<li><a href="${esc(h)}" target="${h.startsWith('mailto') ? '_self' : '_blank'}" rel="noopener"><span>${esc(l)}</span><span class="mono">${esc(s)}</span></a></li>`).join('');
 
   /* ---- form: composes a real mail, never pretends to have sent one ---- */
@@ -31,7 +43,7 @@ export function initContact() {
   const cv = $('#contact-canvas'), ctx = cv.getContext('2d'), host = $('#contact');
   let W = 0, H = 0; const r = mulberry(17), pts = [];
   const N = env.lowPower ? 55 : 110, mouse = { x: -999, y: -999 };
-  const size = () => { const b = host.getBoundingClientRect(), d = Math.min(devicePixelRatio, 1.5); W = b.width; H = b.height; cv.width = W * d; cv.height = H * d; ctx.setTransform(d, 0, 0, d, 0, 0); if (!pts.length) for (let i = 0; i < N; i++) pts.push({ x: r() * W, y: r() * H, vx: (r() - 0.5) * 0.25, vy: (r() - 0.5) * 0.25 }); };
+  const size = () => { const b = host.getBoundingClientRect(), d = Math.min(devicePixelRatio, 1.5); if (pts.length && W && H) pts.forEach((p) => { p.x *= b.width / W; p.y *= b.height / H; }); W = b.width; H = b.height; cv.width = W * d; cv.height = H * d; ctx.setTransform(d, 0, 0, d, 0, 0); if (!pts.length) for (let i = 0; i < N; i++) pts.push({ x: r() * W, y: r() * H, vx: (r() - 0.5) * 0.25, vy: (r() - 0.5) * 0.25 }); };
   new ResizeObserver(size).observe(host); size();
   host.addEventListener('pointermove', (e) => { const b = host.getBoundingClientRect(); mouse.x = e.clientX - b.left; mouse.y = e.clientY - b.top; });
   host.addEventListener('pointerleave', () => (mouse.x = mouse.y = -999));
