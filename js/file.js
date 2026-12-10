@@ -22,7 +22,7 @@ function render(p) {
         <p class="file__tag">${esc(p.tagline)}</p>
         <div class="file__actions">
           ${p.live ? `<a class="btn btn--solid" href="${esc(p.live)}" target="_blank" rel="noopener">Visit live site ${arrow}</a>` : ''}
-          <a class="btn btn--line" href="${esc(p.repo)}" target="_blank" rel="noopener">View repository ${arrow}</a>
+          ${p.repo ? `<a class="btn btn--line" href="${esc(p.repo)}" target="_blank" rel="noopener">View repository ${arrow}</a>` : ''}
           <span class="mono file__status">${statusDot(p.status)}</span>
         </div>
       </header>

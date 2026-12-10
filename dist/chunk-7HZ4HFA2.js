@@ -1,4 +1,4 @@
-import{a as S,b as k,c as C,d as q,e as P}from"./chunk-WVNLBGRX.js";import{o as L}from"./chunk-HV75P4GO.js";function B(b){let{gsap:o}=window,e=S(`<div class="d d-fs">
+import{a as S,b as k,c as C,d as q,e as P}from"./chunk-WVNLBGRX.js";import{o as L}from"./chunk-5724WGIS.js";function B(b){let{gsap:o}=window,e=S(`<div class="d d-fs">
     <div class="fs__pipe" id="fs-pipe">${[["Interface","React"],["API","HTTP \xB7 JSON"],["Logic","validate \xB7 allocate"],["Database","PostgreSQL"],["Response","201 Created"]].map(([c,v],m)=>`<div class="fs__n" data-i="${m}"><b>${c}</b><span class="mono">${v}</span></div>`).join("")}<i class="fs__pkt" aria-hidden="true"></i></div>
     <div class="fs__cols">
       <div><p class="mono fs__lbl">Request</p><pre class="fs__code" id="fs-req" aria-live="off">POST /api/halls/allocate
@@ -50,4 +50,4 @@ import{a as S,b as k,c as C,d as q,e as P}from"./chunk-WVNLBGRX.js";import{o as 
       ${C("pal","Palette",Object.entries(o).map(([s,f])=>[s,f[3]]),"ink")}
       <label class="chk"><input type="checkbox" id="vs-g"><span class="mono">Grid</span></label>
     </div></div>`);b.appendChild(n);let e=n.querySelector("#vs-p"),h=n.querySelector("#vs-f"),i=()=>{let s=e.style.getPropertyValue("--w"),f=(+e.style.getPropertyValue("--sz")).toFixed(2);h.textContent=`Bricolage Grotesque \xB7 wght ${s} \xB7 scale ${f}`};return P(n,"vs-w",s=>{e.style.setProperty("--w",s),i()}),P(n,"vs-s",s=>{e.style.setProperty("--sz",s/100),i()}),P(n,"vs-t",s=>e.style.setProperty("--tr",s/100)),q(n,"al",s=>e.style.setProperty("--al",s)),q(n,"pal",s=>{let f=o[s];e.style.setProperty("--bg",f[0]),e.style.setProperty("--fg",f[1]),e.style.setProperty("--ac",f[2])}),n.querySelector("#vs-g").addEventListener("change",s=>e.classList.toggle("show-grid",s.target.checked)),{start(){},stop(){},destroy(){n.remove()}}}export{D as frontend,B as fullstack,H as uiux,z as visual};
-//# sourceMappingURL=chunk-LZ23YB7J.js.map
+//# sourceMappingURL=chunk-7HZ4HFA2.js.map

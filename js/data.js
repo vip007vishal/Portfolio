@@ -41,24 +41,6 @@ const gh = (r) => `https://github.com/vip007vishal/${r}`;
 
 export const PROJECTS = [
   {
-    id: 'bmw', name: '3D BMW Website', kind: 'Interactive 3D showroom',
-    cats: ['3d', 'web'], status: 'live', accent: '#35d6c8', tier: 'feature',
-    tagline: 'A WebGL studio for a single car, with a synthesised engine note.',
-    desc: 'A real-time showroom for the BMW M4 CS: a custom Three.js stage, a twelve-light studio rig, a paint customiser and an engine sound generated entirely in the browser.',
-    objective: 'Find out how far a single 3D model can be pushed with lighting, camera choreography and sound before it feels like a product film.',
-    features: [
-      'Three.js render pipeline with ACES filmic tone mapping and soft shadow maps',
-      'Twelve-light showroom rig tuned to the car’s body lines',
-      'Scroll-driven camera timeline of 17 keyframes',
-      'Paint customiser with factory colours and several lighting schemes',
-      'Procedural engine audio built with the Web Audio API',
-      'A lite mode for weaker devices'
-    ],
-    stack: ['threejs', 'webgl', 'webaudio', 'gsap', 'javascript'],
-    live: 'https://vip007vishal.github.io/BMW_web/index.html', repo: gh('BMW_web'),
-    images: ['bmw-1', 'bmw-2'], thumb: 'bmw-thumb'
-  },
-  {
     id: 'autosphere', name: 'AutoSphere', kind: 'Automotive archive in 3D',
     cats: ['3d', 'web'], status: 'live', accent: '#c4cad4', tier: 'feature',
     tagline: '185 vehicles, 12 categories, each one a model you can turn.',
@@ -173,6 +155,23 @@ export const PROJECTS = [
     stack: ['gsap', 'scrolltrigger', 'lenis', 'threejs', 'javascript', 'html5', 'css3'],
     live: 'https://vip007vishal.github.io/seven-s-studios/', repo: gh('seven-s-studios'),
     images: ['seven-1', 'seven-2'], thumb: 'seven-thumb'
+  },
+  {
+    id: 'gtr', name: 'GT-R Studio', kind: 'Interactive 3D showroom',
+    cats: ['3d', 'web'], status: 'live', accent: '#35b6b8', tier: 'feature',
+    tagline: 'A Nissan GT-R in a studio you can walk around, repaint and relight.',
+    desc: 'A real-time 3D showroom for the Nissan GT-R: free-roam camera, paint finishes and protective coatings on the car, and a studio lighting rig you can recolour.',
+    objective: 'Put the whole studio in the visitor’s hands: the camera, the paint and the lights.',
+    features: [
+      'Free-roam orbit, pan and zoom with a camera reset',
+      'Preset and custom paint colours, with metallic and roughness controls',
+      'PPF, ceramic, graphene and PTFE coating looks',
+      'Key, rim, under and ceiling light groups with colour schemes and intensity',
+      'Opening hood'
+    ],
+    stack: ['threejs', 'webgl', 'javascript', 'html5', 'css3'],
+    live: 'https://gtr-iota.vercel.app/', repo: '',
+    images: ['gtr-1', 'gtr-2'], thumb: 'gtr-thumb'
   },
   {
     id: 'fox', name: 'FOX Apparels', kind: 'Fashion commerce & retail admin',
@@ -359,7 +358,6 @@ export const TECH = [
   { id: 'lenis', label: 'Lenis', group: 'creative', glyph: 'Ls', use: 'Smooth scrolling that stays in step with ScrollTrigger.' },
   { id: 'threejs', label: 'Three.js', group: 'creative', icon: 'threedotjs', use: 'Showrooms, voxel worlds and ambient sculptures: the 3D layer of many projects.' },
   { id: 'webgl', label: 'WebGL & shaders', group: 'creative', icon: 'webgl', use: 'Custom GLSL: pixel-surface shaders and the particle morphing in this hero.' },
-  { id: 'webaudio', label: 'Web Audio API', group: 'creative', glyph: 'Wa', use: 'Procedural engine sound in the BMW experience.' },
   { id: 'canvas', label: 'Canvas', group: 'creative', glyph: 'Cv', use: 'The constellation below and the experiments in the laboratory.' },
   { id: 'particles', label: 'Particle systems', group: 'creative', glyph: 'Pt', use: 'The morphing identity in the hero. GPU-driven, thousands of points.' },
   // Tools
@@ -380,8 +378,8 @@ export const DISCIPLINES = [
   { id: 'motion', n: '05', title: 'Animation & motion', body: 'Easing, rhythm and hierarchy. Motion should explain the interface, not decorate it.', proof: ['morrow', 'pixtruct', 'seven'] },
   { id: 'video', n: '06', title: 'Video editing', body: 'Cutting for pace and story. It is where my sense of scroll timing comes from.', proof: ['morrow', 'seven'] },
   { id: 'photo', n: '07', title: 'Photo editing', body: 'Grading, retouching and composition. Image quality is half of a premium page.', proof: ['morrow', 'curalor'] },
-  { id: 'threed', n: '08', title: 'Interactive 3D', body: 'Three.js and WebGL where a scene has to earn its place: showrooms, voxel worlds, and particle systems that change shape.', proof: ['bmw', 'autosphere', 'pixtruct'] },
-  { id: 'cgi', n: '09', title: 'CGI & VFX', body: 'Lighting, materials and compositing: the same instincts that shape a real-time scene, applied to rendered frames.', proof: ['seven', 'bmw'] }
+  { id: 'threed', n: '08', title: 'Interactive 3D', body: 'Three.js and WebGL where a scene has to earn its place: showrooms, voxel worlds, and particle systems that change shape.', proof: ['gtr', 'autosphere', 'pixtruct'] },
+  { id: 'cgi', n: '09', title: 'CGI & VFX', body: 'Lighting, materials and compositing: the same instincts that shape a real-time scene, applied to rendered frames.', proof: ['seven', 'gtr'] }
 ];
 
 export const PROCESS = [

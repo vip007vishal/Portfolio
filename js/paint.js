@@ -5,11 +5,10 @@ import { env, clamp } from './util.js';
    The existing cursor dot and ring stay above it (css z-index). */
 
 const LIFE = 620, STEP = 4, MAX = 260;
-const INK = { lavender: [214, 199, 255], violet: [66, 32, 158], amber: [255, 176, 66], coral: [255, 116, 92], ivory: [244, 236, 214] };
+const INK = { lavender: [214, 199, 255], violet: [66, 32, 158], coral: [255, 116, 92], ivory: [244, 236, 214] };
 /* the colour is chosen against the surface under the pointer; first match wins, anything else is a dark section */
 const SURFACES = [
-  ['.xs--bmw', 'amber'], ['.xs--autosphere, .xs--pixtruct', 'violet'],
-  ['.xs, img, video, .about__frame', 'coral'],
+  ['img, video', 'coral'],
   ['.light, .sec--light', 'violet'], ['.contact, .foot', 'ivory']
 ];
 const NO_PAINT = 'input, textarea, select, [contenteditable], [data-no-paint], .file, .menu';
@@ -37,8 +36,7 @@ export function initPaint() {
     if (running && now - looked < 70) return;
     looked = now;
     let key = 'lavender';
-    if (document.documentElement.classList.contains('portal-on')) key = 'amber';
-    else for (const [sel, k] of SURFACES) if (target.closest(sel)) { key = k; break; }
+    for (const [sel, k] of SURFACES) if (target.closest(sel)) { key = k; break; }
     const [r, g, b] = INK[key];
     if (!running) { ink = key; gsap.killTweensOf(color); Object.assign(color, { r, g, b }); return; }   // nothing on screen: no need to blend
     if (key === ink) return;

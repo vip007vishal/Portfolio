@@ -3,7 +3,7 @@
 A framework-free, static portfolio built around three signature pieces:
 
 1. **Particle identity** (`js/hero.js`): ~15,000 GPU points morph from a drifting cloud into the VP monogram, then into a flowing network of six disciplines. Driven by intro time and scroll; custom GLSL, one draw call for points and one for lines.
-2. **Project showcase** (`js/work.js`, `js/archive.js`, `js/file.js`): six art-directed panels on a pinned horizontal gallery, a filterable archive of all sixteen projects with a cursor-following image reveal, and a full project file (dialog, deep-linkable as `#project-<id>`).
+2. **Project showcase** (`js/work.js`, `js/archive.js`, `js/file.js`): a vertical, scroll-revealed list of selected projects, a filterable archive of all sixteen projects with a cursor-following image reveal, and a full project file (dialog, deep-linkable as `#project-<id>`).
 3. **Technology ecosystem** (`js/tech.js`): a draggable pseudo-3D constellation. Every technology is wired to the projects that use it; the links are derived from the project stacks in `js/data.js`, so they cannot drift.
 
 Plus: capabilities, about, process, a live laboratory of four experiments, and a contact chapter.
@@ -45,7 +45,7 @@ Deep ink backgrounds (`#0c0a13`), a violet signature (`#7c4dff`) with lavender h
 
 ## Accessibility and performance
 
-Semantic landmarks, skip link, visible focus, keyboard-operable gallery (arrow keys), filters, ecosystem (via the legend chips) and dialog (focus trap, Esc). `prefers-reduced-motion` gives a static monogram, a native snap-scrolling gallery and no smooth-scroll. Without WebGL the hero falls back to a static canvas drawing. Particle count and pixel ratio adapt to the device and drop further if frame time is poor. All animation loops pause off-screen.
+Semantic landmarks, skip link, visible focus, filters, ecosystem (via the legend chips) and dialog (focus trap, Esc). `prefers-reduced-motion` gives a static monogram, a still project list and no smooth-scroll. Without WebGL the hero falls back to a static canvas drawing. Particle count and pixel ratio adapt to the device and drop further if frame time is poor. All animation loops pause off-screen.
 
 Lighthouse (local, gzip, Chrome): desktop 99 / 100 / 100 / 100, mobile (simulated slow 4G, 4× CPU) 98 / 100 / 100 / 100 for Performance / Accessibility / Best Practices / SEO.
 

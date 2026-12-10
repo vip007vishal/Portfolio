@@ -1,82 +1,18 @@
-/* COSMOS: the star-field interlude and the four statements. Layout is a tall section with a sticky stage; js/cosmos.js
-   scrubs one timeline across it. Modes: default (WebGL canvas), .cosmos-nogl (CSS backdrop, same scroll timeline),
-   .cosmos-flow (reduced motion: no pinning, no animation, everything readable in normal flow). */
-.wd { display: inline-block; overflow: hidden; vertical-align: top; padding: .08em .03em .18em; margin: -.08em -.03em -.18em; }
-.wd > span { display: inline-block; will-change: transform; }
-
-.cosmos { position: relative; z-index: 1; height: 820svh; margin-top: calc(-1 * (max(100svh, 560px) + 27svh)); background: var(--ink-1); }
-/* The star field is pinned beneath the hero's last screen; the hero stage dissolves to ink and then lifts away like a curtain. */
+/* COSMOS: one flight through the star field. A tall section with a sticky stage; js/cosmos.js moves the camera.
+   The stage sits under the hero's last screen, so the hero dissolves straight into the stars. */
+.cosmos { position: relative; z-index: 1; height: calc(max(100svh, 560px) + 27svh + 215svh); margin-top: calc(-1 * (max(100svh, 560px) + 27svh)); background: var(--ink-1); }
 .hero { z-index: 2; }
 .cosmos__stick { position: sticky; top: 0; height: 100svh; min-height: 560px; overflow: hidden; isolation: isolate; background: var(--ink-1); }
-.cosmos__canvas { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; display: block; }
+.cosmos__canvas { position: absolute; inset: 0; z-index: 2; width: 100%; height: 100%; display: block; }
+/* nebula light: opens from the hero's plain ink, swells as the camera advances, and clears again on arrival */
+.cosmos__sky { position: absolute; inset: -12%; z-index: 0; pointer-events: none;
+  background: radial-gradient(ellipse 46% 40% at 68% 36%, rgba(124, 77, 255, .22), transparent 70%), radial-gradient(ellipse 42% 36% at 28% 68%, rgba(150, 60, 140, .14), transparent 70%), radial-gradient(ellipse 18% 16% at 50% 50%, rgba(154, 120, 255, .16), transparent 70%);
+  transform: scale(calc(1 + var(--p, 0) * .6));
+  opacity: clamp(0, min(calc(var(--p, 0) * 6), calc((1 - var(--p, 0)) * 8)), 1); }
+/* without WebGL: still stars that draw closer as you scroll */
 .cosmos-nogl .cosmos__canvas { display: none; }
-.cosmos-gl:not(.cosmos-nogl):not(.cosmos-flow) .cosmos__static { display: none; }
-.cosmos__veil { position: absolute; inset: 0; z-index: 2; pointer-events: none; background: radial-gradient(120% 90% at 50% 55%, transparent 40%, rgba(6, 5, 10, .55)); }
-.cosmos__tag { position: absolute; z-index: 4; left: var(--pad); top: calc(var(--bar-h) + 1.2rem); display: flex; align-items: center; gap: .9rem; color: var(--lav); opacity: 0; }
-.cosmos__tag i { width: 3rem; height: 1px; background: var(--lav); opacity: .5; }
-.cosmos__tag b { font-weight: 500; color: var(--tx); }
-.cosmos__hint { position: absolute; z-index: 4; left: 50%; bottom: clamp(1.6rem, 5vh, 3rem); transform: translateX(-50%); display: flex; align-items: center; gap: .8rem; color: var(--tx-dim); opacity: 0; white-space: nowrap; }
-.cosmos__hint i { width: 1px; height: 2.2rem; background: linear-gradient(var(--lav), transparent); }
-
-.cosmos__quotes { position: absolute; inset: 0; z-index: 3; margin: 0; padding: 0; list-style: none; }
-.q { position: absolute; inset: 0; display: grid; align-content: center; justify-items: start; padding: calc(var(--bar-h) + 2rem) var(--pad) 3rem; gap: 1.6rem; }
-/* hidden before the first paint; js/cosmos.js reveals one at a time. .cosmos-flow (reduced motion, no JS, failure) overrides */
-.js .q { visibility: hidden; }
-.q__idx { display: flex; align-items: center; gap: .8rem; color: var(--tx-faint); margin: 0; }
-.q__idx span { color: var(--lav); }
-.q__idx i { width: clamp(3rem, 9vw, 8rem); height: 1px; background: var(--lav); opacity: .55; transform-origin: left; }
-.q__t { margin: 0; font-family: var(--f-display); font-weight: 600; font-size: clamp(2.6rem, 7.4vw, 9rem); line-height: .95; letter-spacing: -.05em; max-width: 14ch; text-wrap: balance; color: var(--tx); }
-.q__t em { font-family: var(--f-serif); font-style: italic; font-weight: 400; letter-spacing: -.02em; font-size: 1.06em;
-  --glow: 0; color: color-mix(in srgb, var(--lav) calc(var(--glow) * 100%), var(--tx)); text-shadow: 0 0 calc(var(--glow) * .8em) rgba(154, 120, 255, calc(var(--glow) * .55)); }
-.q__note { margin: 0; max-width: 34ch; font-family: var(--f-serif); font-style: italic; font-size: clamp(1.15rem, 1.9vw, 1.75rem); line-height: 1.25; color: var(--tx-dim); }
-/* each statement has its own composition on the frame */
-.q[data-q="0"] { padding-left: calc(var(--pad) * 1.6); }
-.q[data-q="1"] { justify-items: end; text-align: right; }
-.q[data-q="1"] .q__t { max-width: 15ch; }
-.q[data-q="2"] { justify-items: center; text-align: center; }
-.q[data-q="2"] .q__t { max-width: 13ch; }
-.q[data-q="2"] .wd, .q[data-q="3"] .wd { overflow: visible; }
-.q[data-q="2"] .q__t { perspective: 900px; }
-.q--last .q__t { font-size: clamp(2.1rem, 5.2vw, 6.2rem); max-width: 21ch; line-height: 1; }
-.q__facts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem 2.4rem; width: min(100%, 64rem); margin: clamp(1rem, 4vh, 2.6rem) 0 0; padding-top: 1.4rem; border-top: 1px solid var(--ink-line); }
-.q__facts dt { color: var(--tx-faint); margin-bottom: .35rem; }
-.q__facts dd { margin: 0; color: var(--tx); font-size: clamp(.9rem, 1.1vw, 1.02rem); line-height: 1.3; }
-
-/* hand-off (js/handoff.js): the last statement gathers into a point that opens onto the first project */
-.portal { position: fixed; inset: 0; z-index: 320; pointer-events: none; display: none; }
-.portal.is-on { display: block; }
-.portal__frame { position: absolute; overflow: hidden; background: #05070a; }
-.portal__img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 0; transform-origin: 50% 40%; }
-.portal__meta { position: absolute; right: var(--pad); top: calc(var(--bar-h) + 1rem); margin: 0; display: grid; gap: .3rem; justify-items: end; padding: .7rem .9rem; background: rgba(5, 7, 10, .82); border-right: 2px solid #35d6c8; color: var(--tx-dim); }
-.portal__meta b { color: #fff; font-weight: 600; }
-.portal__spark { position: absolute; left: 0; top: 0; width: 14px; height: 14px; margin: -7px 0 0 -7px; border-radius: 50%; background: #fff; box-shadow: 0 0 18px 6px rgba(214, 204, 255, .85), 0 0 70px 26px rgba(124, 77, 255, .45); opacity: 0; }
-
-/* reduced motion: a normal, readable flow with one still frame of the scene behind it */
-.cosmos-flow .cosmos { height: auto; margin-top: 0; }
-.cosmos-flow .cosmos__stick { position: relative; height: auto; min-height: 0; overflow: visible; }
-.cosmos-flow .cosmos__static { display: block; }
-.cosmos-flow .cosmos__canvas { height: 100svh; }
-.cosmos-flow .cosmos__veil { background: linear-gradient(transparent 40svh, rgba(6, 5, 10, .55) 80svh, rgba(6, 5, 10, .8)); }
-.cosmos-flow .cosmos__tag { opacity: 1; }
-.cosmos-flow .cosmos__hint { display: none; }
-.cosmos-flow .cosmos__quotes { position: relative; inset: auto; padding-top: 78svh; padding-bottom: 4rem; }
-.cosmos-flow .q { position: relative; inset: auto; min-height: 62svh; opacity: 1 !important; visibility: visible !important; }
-.cosmos-flow .q :is(.q__t, .q__idx, .q__idx i, .q__note, .q__facts, .wd, .wd > span) { opacity: 1 !important; transform: none !important; clip-path: none !important; }
-
-@media (max-width: 760px) {
-  .cosmos { height: 660svh; }
-  .q { padding-left: var(--pad) !important; gap: 1.2rem; }
-  .q[data-q="1"] { justify-items: start; text-align: left; }
-  .q[data-q="2"] { justify-items: start; text-align: left; }
-  .q__t { font-size: clamp(2.3rem, 11.4vw, 4.4rem); max-width: 11ch; }
-  .q--last .q__t { font-size: clamp(1.8rem, 8.2vw, 3rem); max-width: 17ch; }
-  .q__facts { grid-template-columns: 1fr 1fr; gap: .9rem 1.4rem; }
-  .portal__meta { font-size: .6rem; }
-  .cosmos__hint { font-size: .62rem; }
-}
-@media (max-height: 560px) and (orientation: landscape) { .q__t { font-size: clamp(2rem, 6vw, 4rem); } .q__facts { display: none; } }
-
-.cosmos__static { position: absolute; inset: 0; z-index: 0; background-color: #07050d;
+.cosmos-nogl .cosmos__static { display: block; }
+.cosmos__static { position: absolute; inset: 0; z-index: 1; display: none;
   background-image:
     radial-gradient(ellipse 62% 52% at 74% 26%, rgba(124, 77, 255, .2), transparent 70%),
     radial-gradient(ellipse 54% 46% at 18% 78%, rgba(150, 60, 140, .13), transparent 70%),
@@ -130,12 +66,7 @@
     radial-gradient(2.4px 2.4px at 81% 18%, #fff, transparent),
     radial-gradient(2.4px 2.4px at 67% 78%, #fff, transparent),
     radial-gradient(2.4px 2.4px at 30% 70%, #fff, transparent);
-  transform: scale(calc(1 + var(--p, 0) * .35)); transform-origin: 50% 47%; }
-/* the collapsed star of the no-WebGL composition: it grows through the journey, then gives way to the statements */
-.cosmos__static::after { content: ''; position: absolute; inset: 0; transform-origin: 50% 47%;
-  background-image:
-    radial-gradient(circle at 50% 47%, #000 0 4.3%, #fff 4.6%, rgba(214, 204, 255, .9) 5.2%, rgba(154, 120, 255, .45) 7%, transparent 14%),
-    radial-gradient(ellipse 40% 5.5% at 50% 49.5%, rgba(214, 204, 255, .55), rgba(124, 77, 255, .22) 55%, transparent 80%);
-  transform: scale(calc(.5 + var(--p, .2) * 5)); opacity: clamp(0, calc(1 - (var(--p, .2) - .3) * 12), 1); }
-.cosmos-flow .cosmos__static { background-size: 100% 100svh; background-repeat: repeat-y; transform: none; }
-.cosmos-flow .cosmos__static::after { display: none; }
+  transform: scale(calc(1 + var(--p, 0) * 1.4)); transform-origin: 50% 47%; }
+
+@media (max-width: 760px) { .cosmos { height: calc(max(100svh, 560px) + 27svh + 175svh); } }
+@media (prefers-reduced-motion: reduce) { .cosmos { display: none; } }

@@ -58,7 +58,7 @@ export function video(host) {
   const DUR = 12;
   const clips = [
     { id: 'a', track: 0, a: 0, b: 4.2, src: img('curalor-thumb'), name: 'Opening' },
-    { id: 'b', track: 0, a: 4.2, b: 8, src: img('bmw-thumb'), name: 'Showroom' },
+    { id: 'b', track: 0, a: 4.2, b: 8, src: img('gtr-thumb'), name: 'Showroom' },
     { id: 'c', track: 0, a: 8, b: 12, src: img('morrow-thumb'), name: 'Close' },
     { id: 't1', track: 1, a: 0.8, b: 3.8, text: 'Selected work', name: 'Title 1' },
     { id: 't2', track: 1, a: 8.6, b: 11.4, text: 'Vishal V P', name: 'Title 2' }

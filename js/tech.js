@@ -3,7 +3,7 @@ import { $, $$, esc, iconSvg, statusDot, env, whenVisible, mulberry, clamp, lerp
 import { openProject } from './file.js';
 
 const LAV = '#d6ccff', EMBER = '#ff7a4d', VIOLET = '#9a78ff';
-const SHORT = { 'Virtual Company Simulator': 'Company Simulator', 'Recruitment Management System': 'Recruitment CRM', 'DocShield / SecureDoc AI': 'DocShield', 'Smart Exam Planner': 'Exam Planner', '3D BMW Website': 'BMW 3D', 'Jeevan Dhara 365': 'Jeevan Dhara' };
+const SHORT = { 'Virtual Company Simulator': 'Company Simulator', 'Recruitment Management System': 'Recruitment CRM', 'DocShield / SecureDoc AI': 'DocShield', 'Smart Exam Planner': 'Exam Planner', 'Jeevan Dhara 365': 'Jeevan Dhara' };
 
 export function initTech() {
   const wrap = $('#tech-wrap'), cv = $('#tech-canvas'), ctx = cv.getContext('2d');

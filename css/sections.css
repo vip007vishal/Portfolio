@@ -106,8 +106,13 @@
 .about__facts dd { margin: 0; }
 @media (max-width: 900px) { .about__grid { grid-template-columns: 1fr; } .about__head { position: relative; top: 0; } .about__cols { grid-template-columns: 1fr; } .about__facts > div { grid-template-columns: 1fr; gap: .3rem; } }
 
-/* =================== PROCESS =================== */
+/* =================== PROCESS ===================
+   Wide screens: the drawing and its five steps are held in view together while they play (js/craft.js sizes the run).
+   Narrow screens: the drawing stays at the top while the steps scroll under it. Either way it is only ever drawn
+   while it can be seen. */
 .process { padding-top: 0; }
+.process__run { position: relative; height: calc(var(--stick-h, 40rem) + 130svh); }
+.process__stick { position: sticky; top: var(--stick-top, 4.5rem); }
 .process__track { position: relative; }
 .process__line { position: absolute; left: 0; top: 0; width: 100%; height: 3.75rem; overflow: visible; }
 .process__line path { fill: none; stroke-width: 2; vector-effect: non-scaling-stroke; }
@@ -119,12 +124,21 @@
 .ps:not(.is-on) .ps__n { opacity: .3; }
 .ps::before { content: ''; position: absolute; left: 0; top: calc(1.875rem - .6rem); width: 1.2rem; height: 1.2rem; border-radius: 50%; background: var(--bone); border: 2px solid var(--violet); transition: background .4s, transform .5s var(--ease-out); }
 .ps.is-on::before { background: var(--violet); transform: scale(1.25); }
-.ps__n { font-size: clamp(3rem, 6vw, 6.5rem); font-weight: 600; letter-spacing: -.06em; line-height: .9; color: transparent; -webkit-text-stroke: 1px var(--paper-ink); }
-.ps h3 { font-size: clamp(1.5rem, 2.2vw, 2.2rem); letter-spacing: -.04em; margin: .6rem 0; font-weight: 600; }
-.ps p { color: var(--tx-dark-dim); font-size: .95rem; }
+.ps__n { font-size: clamp(3rem, min(6vw, 10svh), 6.5rem); font-weight: 600; letter-spacing: -.06em; line-height: .9; color: transparent; -webkit-text-stroke: 1px var(--paper-ink); }
+.ps h3 { font-size: clamp(1.4rem, 2.2vw, 2.2rem); letter-spacing: -.04em; margin: .6rem 0; font-weight: 600; }
+.ps p { color: var(--tx-dark-dim); font-size: .95rem; line-height: 1.45; }
 .ps ul { margin-top: 1.1rem; display: grid; gap: .3rem; }
 .ps li { font-family: var(--f-mono); font-size: .68rem; letter-spacing: .06em; text-transform: uppercase; padding-top: .4rem; border-top: 1px solid var(--bone-line); }
-@media (max-width: 960px) { .process__steps { grid-template-columns: 1fr; gap: 2.5rem; padding-left: 2rem; border-left: 2px solid var(--bone-line); } .process__line { display: none; } .ps { padding-top: 0; opacity: 1; } .ps::before { left: -2.8rem; top: .5rem; } }
+.process__run.is-compact .ps ul { display: none; }
+.process__run.is-compact .ps p { font-size: .82rem; }
+@media (max-width: 960px) {
+  .process__run { height: auto; }
+  .process__stick { position: static; }
+  .process .process__scene { position: sticky; top: 0; z-index: 3; background: var(--bone); margin-inline: calc(-1 * var(--pad)); padding: calc(var(--bar-h) * .85) var(--pad) .6rem; }
+  .process .process__stage { top: calc(var(--bar-h) * .85); right: var(--pad); }
+  .process__steps { grid-template-columns: 1fr; gap: 2.5rem; padding-left: 2rem; border-left: 2px solid var(--bone-line); } .process__line { display: none; } .ps { padding-top: 0; opacity: 1; } .ps::before { left: -2.8rem; top: .5rem; }
+}
+@media (prefers-reduced-motion: reduce) { .process__run { height: auto; } .process__stick, .process__scene { position: static; } }
 
 /* =================== CONTACT =================== */
 .contact { min-height: 100svh; display: grid; align-items: center; overflow: clip; background: radial-gradient(80% 70% at 80% 100%, rgba(124, 77, 255, .28), transparent 65%), var(--ink-0); }
@@ -165,20 +179,23 @@ html.is-intro:not(.is-open) .hero__lede { opacity: 0; }
 .welcome:not(.is-on) p > span { transition-duration: .5s; transform: translateY(-115%); }
 @media (max-width: 760px) { .welcome { top: 70%; } .welcome__sub { letter-spacing: .14em; font-size: .62rem; } }
 
-/* about: the portrait, on a violet-lit panel, revealed by a rising mask */
-.about__fig { position: relative; margin: 1.2rem 0 0; max-width: 26rem; }
-.about__frame { position: relative; aspect-ratio: 4 / 5; overflow: hidden; background: radial-gradient(70% 55% at 50% 38%, #5b30d9 0%, #1d1930 55%, #0c0a13 100%); }
-.about__frame img { position: absolute; left: 0; bottom: -6%; width: 100%; height: auto; transform-origin: 50% 80%; will-change: transform; }
-.about__fig figcaption { margin-top: .7rem; color: var(--tx-dark-dim); font-size: .68rem; letter-spacing: .14em; text-transform: uppercase; }
-.about__tags { position: absolute; inset: 0 0 1.9rem 0; pointer-events: none; }
-.about__tags li { position: absolute; left: calc(100% + .9rem); top: var(--y); display: flex; align-items: center; gap: .6rem; white-space: nowrap; color: var(--violet-ink); font-size: .62rem; letter-spacing: .14em; text-transform: uppercase; }
-.about__tags li::before { content: ''; width: 2.2rem; height: 1px; background: currentColor; transform-origin: left; margin-left: -1.6rem; }
-@media (max-width: 1280px) { .about__tags { display: none; } }
-@media (max-width: 900px) { .about__fig { max-width: 20rem; } }
+/* about: the cut-out portrait stands directly on the page; its three notes sit along the edge of the silhouette */
+.about__fig { position: relative; margin: .4rem 0 0; width: 100%; max-width: 30rem; container-type: inline-size; }
+.about__cut { position: relative; aspect-ratio: 1; }
+.about__cut img { width: 100%; height: 100%; object-fit: contain; }
+.about__fig figcaption { margin-top: .7rem; color: var(--tx-dark-dim); font-size: .68rem; letter-spacing: .14em; text-transform: uppercase; text-align: center; }
+.about__tags { position: absolute; inset: 0; pointer-events: none; }
+.about__tags li { position: absolute; top: var(--y); transform: translateY(-50%); display: flex; align-items: center; gap: .5rem; color: var(--violet-ink); font-size: clamp(.56rem, 2.8cqw, .72rem); letter-spacing: .1em; line-height: 1.35; text-transform: uppercase; }
+.about__tags li::before { content: ''; flex: none; width: 7cqw; height: 7px; background: radial-gradient(circle 3.5px at 3.5px 50%, currentColor 98%, transparent) , linear-gradient(currentColor, currentColor) left center / 100% 1px no-repeat; }
+.about__tags .is-right { left: calc(var(--x) + .4cqw); right: 0; }
+.about__tags .is-left { right: calc(100% - var(--x) + .4cqw); left: 0; flex-direction: row-reverse; text-align: right; }
+.about__tags .is-left::before { transform: scaleX(-1); }
+@media (max-width: 900px) { .about__fig { max-width: 26rem; margin-inline: auto; } }
 
 /* process: a project assembling itself */
-.process__scene { position: relative; margin: 0 0 clamp(1.5rem, 3vw, 3rem); border-block: 1px solid var(--bone-line); padding: 1rem 0; }
-.process__scene svg { width: 100%; height: auto; max-height: 22rem; display: block; overflow: visible; }
+.process__scene { margin: 0 0 clamp(1.2rem, 3vh, 3rem); border-block: 1px solid var(--bone-line); padding: 1rem 0; }
+.process__scene svg { width: 100%; height: auto; max-height: var(--scene-h, 22rem); display: block; }
+@media (min-width: 961px) { .process__scene { position: relative; } }
 .process__scene svg g { transition: opacity .3s; }
 .process__stage { position: absolute; right: 0; top: .6rem; color: var(--violet-ink); font-size: .7rem; letter-spacing: .16em; text-transform: uppercase; }
 

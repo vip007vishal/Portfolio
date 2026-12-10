@@ -27,6 +27,12 @@
 .foot__mark path { stroke-dasharray: 1; stroke-dashoffset: 0; transition: stroke-dashoffset 1.6s var(--ease-io); }
 .foot__sig.is-pending .foot__mark path { stroke-dashoffset: 1; }
 .foot__name { font-size: clamp(2.6rem, 13.2vw, 13rem); line-height: .9; letter-spacing: -.065em; font-weight: 600; white-space: nowrap; }
+/* js/footname.js: the name takes the space beside the monogram and is rebuilt from particles; the text itself stays
+   in the document for screen readers */
+.foot__name { flex: 1 1 0; min-width: 0; position: relative; text-align: right; text-transform: uppercase; font-size: clamp(2.2rem, 10vw, 10rem); }
+.foot__name.is-particles span { position: absolute; right: 0; top: 0; opacity: 0; pointer-events: none; }
+.foot__name canvas { position: absolute; max-width: none; pointer-events: none; }
+@media (max-width: 760px) { .foot__name:not(.is-particles) { white-space: normal; } }
 .foot__base { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .5rem 2rem; color: var(--tx-faint); padding-top: 1.2rem; border-top: 1px solid var(--ink-line); }
 
 .contact { min-height: 92svh; }

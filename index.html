@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" class="cosmos-flow">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -16,7 +16,7 @@
 <link rel="preload" href="assets/fonts/bricolage-grotesque-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/instrument-serif-latin-400-italic.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="dist/site.css">
-<script>(function(){var r=document.documentElement;r.classList.add('js');if(!matchMedia('(prefers-reduced-motion: reduce)').matches)r.classList.remove('cosmos-flow');setTimeout(function(){if(!r.classList.contains('is-open'))r.classList.add('is-open','no-motion');if(!r.classList.contains('cosmos-ready'))r.classList.add('cosmos-flow')},10000)})();</script>
+<script>(function(){var r=document.documentElement;r.classList.add('js');setTimeout(function(){if(!r.classList.contains('is-open'))r.classList.add('is-open','no-motion');},10000)})();</script>
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"Person","name":"Vishal V P","url":"https://github.com/vip007vishal","sameAs":["https://github.com/vip007vishal"],"jobTitle":"Creative engineer","alumniOf":{"@type":"CollegeOrUniversity","name":"Kamaraj College of Engineering and Technology"},"knowsAbout":["Full-stack development","Interactive 3D","Three.js","WebGL","Motion design","UI/UX design"]}
 </script>
@@ -94,42 +94,13 @@
   </div>
 </section>
 
-<!-- INTERLUDE · COSMOS: a scroll-driven journey through a collapsed star, ending in my approach -------------------- -->
-<section id="cosmos" class="cosmos" aria-label="Approach" data-chapter="Approach">
+<!-- INTERLUDE · COSMOS: one continuous flight through the star field --------------------------------- -->
+<section id="cosmos" class="cosmos" aria-label="A journey through the stars" data-chapter="Journey">
   <div class="cosmos__stick" id="cosmos-stick">
+    <div class="cosmos__sky" aria-hidden="true"></div>
     <div class="cosmos__static" aria-hidden="true"></div>
     <canvas id="cosmos-canvas" class="cosmos__canvas" aria-hidden="true"></canvas>
-    <div class="cosmos__veil" id="cosmos-veil" aria-hidden="true"></div>
-    <p class="cosmos__tag mono" id="cosmos-tag" aria-hidden="true"><span>Interlude</span><i></i><b id="cosmos-stage">Wide field</b></p>
-    <p class="cosmos__hint mono" id="cosmos-hint" aria-hidden="true"><i></i>Keep scrolling: travelling inward</p>
-
-    <ol class="cosmos__quotes" id="cosmos-quotes">
-      <li class="q" data-q="0">
-        <p class="q__idx mono"><span>01</span> / 04<i></i></p>
-        <p class="q__t">I start with the <em>system</em> underneath.</p>
-        <p class="q__note">I like the moment in a project when the database, the interface and the lighting all have to agree.</p>
-      </li>
-      <li class="q" data-q="1">
-        <p class="q__idx mono"><span>02</span> / 04<i></i></p>
-        <p class="q__t">Then I shape how it <em>moves, sounds and feels.</em></p>
-      </li>
-      <li class="q" data-q="2">
-        <p class="q__idx mono"><span>03</span> / 04<i></i></p>
-        <p class="q__t">Every animation has to <em>explain something</em> or it gets cut.</p>
-      </li>
-      <li class="q q--last" data-q="3">
-        <p class="q__idx mono"><span>04</span> / 04<i></i></p>
-        <p class="q__t">I don&rsquo;t want a portfolio that lists skills. I want one where you can <em>watch them connect.</em></p>
-        <dl class="q__facts">
-          <div><dt class="mono">Studying</dt><dd>B.E. Computer Science &amp; Engineering</dd></div>
-          <div><dt class="mono">At</dt><dd>Kamaraj College of Engineering and Technology</dd></div>
-          <div><dt class="mono">Graduating</dt><dd>2027</dd></div>
-          <div><dt class="mono">Based in</dt><dd>Tamil Nadu, India</dd></div>
-        </dl>
-      </li>
-    </ol>
-
-    <p class="sr-only">Decorative animation: you travel through a star field toward a collapsed star, pass through its light and emerge into four statements about how I work.</p>
+    <p class="sr-only">Decorative animation: the camera flies forward through a field of stars.</p>
   </div>
 </section>
 
@@ -137,15 +108,14 @@
 <section id="work" class="work" aria-labelledby="work-title" data-chapter="Selected work">
   <header class="work__head">
     <p class="mono sec-head__idx">01 / Selected work</p>
-    <h2 class="work__title" id="work-title"><span class="ln"><span>Six pieces,</span></span> <span class="ln"><span><em>six different worlds.</em></span></span></h2>
+    <h2 class="work__title" id="work-title">Things I've <em>made.</em></h2>
+    <p class="work__lede">Sites, platforms and 3D studios. Open any picture for the full file.</p>
   </header>
-  <div class="xhb">
-    <div class="xhb__stage" id="work-stage-wrap">
-      <div class="xhb__frame" id="work-stage"></div>
-      <div class="xhb__hud mono" aria-live="polite"><b id="work-cur">01</b> / <span id="work-total">06</span><span class="xhb__name" id="work-name"></span></div>
-      <nav class="xhb__index" aria-label="Project index"><div class="xhb__line" aria-hidden="true"><i id="work-prog"></i></div><ol id="work-index"></ol></nav>
-    </div>
-    <ol class="xhb__list" id="work-list" aria-label="Selected projects"></ol>
+  <ol class="wk" id="work-list" aria-label="Selected projects"></ol>
+  <div class="work__more">
+    <h3 class="mono">Also built</h3>
+    <ol class="wm" id="work-more"></ol>
+    <a class="work__all mono" href="#archive">See all sixteen in the archive</a>
   </div>
 </section>
 
@@ -206,8 +176,15 @@
       <p class="mono sec-head__idx">05 / About</p>
       <h2 class="sec-title" id="about-title">An engineer who <em>thinks in frames.</em></h2>
       <figure class="about__fig" id="about-fig">
-        <div class="about__frame"><img src="assets/portrait/vishal-1024.webp" alt="Portrait of Vishal V P in sunglasses, a black suit and a white shirt, arms crossed" width="1024" height="1024" loading="lazy" decoding="async"></div>
-        <ul class="about__tags mono" aria-hidden="true"><li style="--y:22%">Tamil Nadu, India</li><li style="--y:50%">B.E. Computer Science</li><li style="--y:78%">Class of 2027</li></ul>
+        <div class="about__cut">
+          <img src="assets/portrait/vishal-1024.webp" alt="Portrait of Vishal V P in sunglasses, a black suit and a white shirt, arms crossed" width="1024" height="1024" loading="lazy" decoding="async">
+          <!-- --x is the edge of the silhouette at height --y, measured from the photograph's alpha channel -->
+          <ul class="about__tags mono">
+            <li class="is-right" style="--x:61.8%;--y:15%">Tamil Nadu, India</li>
+            <li class="is-left" style="--x:39%;--y:27%">B.E. Computer Science</li>
+            <li class="is-right" style="--x:59.8%;--y:39%">Class of 2027</li>
+          </ul>
+        </div>
         <figcaption class="mono">Vishal V P</figcaption>
       </figure>
     </header>
@@ -235,10 +212,14 @@
       <p class="mono sec-head__idx">06 / Process</p>
       <h2 class="sec-title" id="process-title">Discover, concept, design, <em>engineer, refine.</em></h2>
     </header>
-    <div class="process__scene" aria-hidden="true"><svg id="process-scene" viewBox="0 0 1000 300" fill="none"></svg><p class="mono process__stage" id="process-stage"></p></div>
-    <div class="process__track" id="process-track">
-      <svg class="process__line" id="process-line" viewBox="0 0 1000 60" preserveAspectRatio="none" aria-hidden="true"><path class="process__line-bg" d="M0 30 H1000"/><path class="process__line-fg" id="process-fg" d="M0 30 H1000"/></svg>
-      <ol class="process__steps" id="process-steps"></ol>
+    <div class="process__run" id="process-run">
+      <div class="process__stick" id="process-stick">
+        <div class="process__scene" aria-hidden="true"><svg id="process-scene" viewBox="0 0 1000 300" fill="none"></svg><p class="mono process__stage" id="process-stage"></p></div>
+        <div class="process__track" id="process-track">
+          <svg class="process__line" id="process-line" viewBox="0 0 1000 60" preserveAspectRatio="none" aria-hidden="true"><path class="process__line-bg" d="M0 30 H1000"/><path class="process__line-fg" id="process-fg" d="M0 30 H1000"/></svg>
+          <ol class="process__steps" id="process-steps"></ol>
+        </div>
+      </div>
     </div>
   </div>
 </section>
@@ -304,7 +285,7 @@
     </div>
     <div class="foot__sig" id="foot-sig">
       <svg class="foot__mark" viewBox="0 0 44 40" fill="none" stroke="currentColor" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path pathLength="1" d="M3 5 15 35 27 5"/><path pathLength="1" d="M27 35V5h7a8 8 0 0 1 0 16h-7"/></svg>
-      <p class="foot__name">Vishal V P</p>
+      <p class="foot__name" id="foot-name"><span>Vishal V P</span></p>
     </div>
     <div class="foot__base mono"><p>© 2026 Vishal V P</p><p>Tamil Nadu, India</p></div>
   </div>
@@ -323,7 +304,7 @@
 <script src="vendor/ScrollTrigger.min.js" defer></script>
 <script src="vendor/lenis.min.js" defer></script>
 <script type="module" src="dist/app.js"></script>
-<noscript><style>.intro{display:none!important}.js [data-reveal]{opacity:1;transform:none}</style></noscript>
+<noscript><style>.intro,.cosmos{display:none!important}.js [data-reveal]{opacity:1;transform:none}</style></noscript>
 </body>
 </html>
     

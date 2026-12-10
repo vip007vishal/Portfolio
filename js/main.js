@@ -12,7 +12,7 @@ import { initCraft, initProcess } from './craft.js';
 import { initLab } from './lab.js';
 import { initContact } from './contact.js';
 import { initCosmos } from './cosmos.js';
-import { initHandoff } from './handoff.js';
+import { initFootName } from './footname.js';
 import { initPaint } from './paint.js';
 import { heroStatic, initHero } from './hero.js';
 
@@ -66,11 +66,11 @@ let touched = false;
 ['wheel', 'touchstart', 'keydown'].forEach((t) => addEventListener(t, () => (touched = true), { passive: true, once: true }));
 
 /* 3 · the rest of the page initialises in idle time, one module per task, after first paint */
-const tasks = [initCosmos, initWork, initHandoff, initArchive, initTech, initCraft, initProcess, initLab, initContact];
+const tasks = [initCosmos, initWork, initArchive, initTech, initCraft, initProcess, initLab, initContact, initFootName];
 function runTasks() {
   const next = tasks.shift();
   if (!next) { ScrollTrigger.sort(); ScrollTrigger.refresh(); restoreHash(); return; }
-  idle(() => { try { next(); } catch (err) { console.error(`${next.name} failed to initialise`, err); if (next === initCosmos) root.classList.add('cosmos-flow'); } runTasks(); });   // one broken chapter must not take the rest with it
+  idle(() => { try { next(); } catch (err) { console.error(`${next.name} failed to initialise`, err); } runTasks(); });   // one broken chapter must not take the rest with it
 }
 function restoreHash() { // a deep link such as #contact should land correctly once everything has been built
   const id = location.hash.slice(1);

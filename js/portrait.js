@@ -16,7 +16,7 @@ function loadImage(src) {
 
 /* Face region of the supplied photograph, as fractions of the full frame (x, y, radius).
    The sampler gives this region extra density so eyes, brows, nose and lips keep their detail. */
-const FOCUS = { x: 0.45, y: 0.44, r: 0.2 };
+const FOCUS = { x: 0.5, y: 0.21, r: 0.13 };
 
 const tick = () => new Promise((r) => setTimeout(r)); // lets the browser paint / handle input between heavy steps
 
